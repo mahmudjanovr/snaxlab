@@ -1,0 +1,268 @@
+---
+import Breadcrumbs from '@/components/Breadcrumbs.astro'
+import BookCard from '@/components/bookshelf/BookCard.astro'
+import BookshelfHead from '@/components/bookshelf/BookshelfHead.astro'
+import Layout from '@/layouts/Layout.astro'
+import { getAllBooks, getBooksByStatus } from '@/lib/bookshelf-utils'
+
+const [allBooks, readingBooks, readBooks, wantToReadBooks] = await Promise.all([
+  getAllBooks(),
+  getBooksByStatus('reading'),
+  getBooksByStatus('read'),
+  getBooksByStatus('want-to-read'),
+])
+
+const groups = [
+  {
+    key: 'reading',
+    title: "O'qilmoqda",
+    emptyText: "Hozircha o'qilayotgan kitoblar yo'q.",
+    books: readingBooks,
+  },
+  {
+    key: 'read',
+    title: "O'qilgan",
+    emptyText: "Hozircha o'qilgan kitoblar kiritilmagan.",
+    books: readBooks,
+  },
+  {
+    key: 'want-to-read',
+    title: 'Rejada',
+    emptyText: "Hozircha rejaga qo'shilgan kitoblar yo'q.",
+    books: wantToReadBooks,
+  },
+] as const
+---
+
+<Layout class="max-w-3xl">
+  <BookshelfHead
+    slot="head"
+    title="Kitob javoni"
+    description="Shaxsiy mutolaa kundaligi: o'qilgan, o'qilayotgan va rejadagi kitoblar."
+  />
+
+  <Breadcrumbs items={[{ label: 'Bookshelf', icon: 'lucide:book-open' }]} />
+
+  <header class="bookshelf-header rounded-xl border p-6 sm:p-8">
+    <h1 class="bookshelf-serif text-3xl font-semibold tracking-tight sm:text-4xl">
+      Kitob javoni
+    </h1>
+    <p class="text-muted-foreground mt-3 max-w-2xl text-sm leading-relaxed sm:text-base">
+      Shaxsiy mutolaa kundaligi. Bu yerda o&apos;qilgan, hozir mutolaa qilinayotgan va navbatdagi kitoblar haqidagi qisqa qaydlar hamda blogdagi tahliliy maqolalar jamlangan.
+    </p>
+
+    <dl class="mt-6 flex flex-wrap gap-x-6 gap-y-2 border-t pt-4 text-xs sm:text-sm">
+      <div class="flex items-baseline gap-1.5">
+        <dt class="text-muted-foreground">O&apos;qilmoqda:</dt>
+        <dd class="font-medium">{readingBooks.length}</dd>
+      </div>
+      <div class="flex items-baseline gap-1.5">
+        <dt class="text-muted-foreground">O&apos;qilgan:</dt>
+        <dd class="font-medium">{readBooks.length}</dd>
+      </div>
+      <div class="flex items-baseline gap-1.5">
+        <dt class="text-muted-foreground">Rejada:</dt>
+        <dd class="font-medium">{wantToReadBooks.length}</dd>
+      </div>
+      <div class="flex items-baseline gap-1.5">
+        <dt class="text-muted-foreground">Jami:</dt>
+        <dd class="font-medium">{allBooks.length}</dd>
+      </div>
+    </dl>
+  </header>
+
+  {
+    allBooks.length > 0 ? (
+      <>
+        <div
+          class="flex flex-wrap items-center gap-2"
+          role="group"
+          aria-label="Kitob holati bo'yicha saralash"
+          id="bookshelf-filters"
+        >
+          <button
+            type="button"
+            class="bookshelf-filter-btn is-active"
+            data-filter="all"
+            aria-pressed="true"
+          >
+            Barchasi ({allBooks.length})
+          </button>
+          {groups.map((group) => (
+            <button
+              type="button"
+              class="bookshelf-filter-btn"
+              data-filter={group.key}
+              aria-pressed="false"
+            >
+              {group.title} ({group.books.length})
+            </button>
+          ))}
+        </div>
+
+        <div class="flex flex-col gap-y-10" id="bookshelf-sections">
+          {groups.map((group) => (
+            <section
+              class="flex flex-col gap-y-4"
+              data-status-section={group.key}
+              aria-labelledby={`heading-${group.key}`}
+            >
+              <div class="flex items-baseline justify-between border-b pb-2">
+                <h2
+                  id={`heading-${group.key}`}
+                  class="bookshelf-serif text-xl font-medium"
+                >
+                  {group.title}
+                </h2>
+                <span class="text-muted-foreground text-xs">
+                  {group.books.length} ta kitob
+                </span>
+              </div>
+
+              {group.books.length > 0 ? (
+                <ul class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                  {group.books.map((book) => (
+                    <li>
+                      <BookCard book={book} />
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                <p class="text-muted-foreground text-sm italic">
+                  {group.emptyText}
+                </p>
+              )}
+            </section>
+          ))}
+        </div>
+      </>
+    ) : (
+      <section class="rounded-xl border p-8 text-center">
+        <p class="text-muted-foreground text-sm">
+          Hozircha kitob javoni bo&apos;sh.
+        </p>
+      </section>
+    )
+  }
+</Layout>
+
+<script>
+  let cleanupBookshelfFilters: (() => void) | null = null
+
+  function teardownBookshelfFilters() {
+    if (cleanupBookshelfFilters) {
+      cleanupBookshelfFilters()
+      cleanupBookshelfFilters = null
+    }
+  }
+
+  function initBookshelfFilters() {
+    teardownBookshelfFilters()
+
+    const filterGroup = document.getElementById('bookshelf-filters')
+    const sectionsContainer = document.getElementById('bookshelf-sections')
+    if (!filterGroup || !sectionsContainer) return
+
+    const buttons = Array.from(
+      filterGroup.querySelectorAll<HTMLButtonElement>('[data-filter]'),
+    )
+    const sections = Array.from(
+      sectionsContainer.querySelectorAll<HTMLElement>('[data-status-section]'),
+    )
+
+    const applyFilter = (target: string) => {
+      buttons.forEach((btn) => {
+        const isActive = btn.dataset.filter === target
+        btn.classList.toggle('is-active', isActive)
+        btn.setAttribute('aria-pressed', String(isActive))
+      })
+
+      sections.forEach((section) => {
+        const show =
+          target === 'all' || section.dataset.statusSection === target
+        section.classList.toggle('hidden', !show)
+      })
+    }
+
+    const handleClick = (event: Event) => {
+      const btn = (event.target as HTMLElement | null)?.closest<HTMLButtonElement>(
+        '[data-filter]',
+      )
+      if (!btn || !btn.dataset.filter) return
+      applyFilter(btn.dataset.filter)
+    }
+
+    filterGroup.addEventListener('click', handleClick)
+    cleanupBookshelfFilters = () => {
+      filterGroup.removeEventListener('click', handleClick)
+    }
+  }
+
+  document.addEventListener('astro:before-swap', teardownBookshelfFilters)
+  document.addEventListener('astro:page-load', initBookshelfFilters)
+</script>
+
+<style>
+  .bookshelf-header {
+    --shelf-bg: #faf7f2;
+    --shelf-border: #e6dfd3;
+
+    background-color: var(--shelf-bg);
+    border-color: var(--shelf-border);
+  }
+
+  .bookshelf-serif {
+    font-family: Georgia, 'Times New Roman', serif;
+  }
+
+  .bookshelf-filter-btn {
+    --btn-bg: #faf7f2;
+    --btn-border: #e2dacb;
+    --btn-text: #44403c;
+    --btn-active-bg: #134e4a;
+    --btn-active-border: #134e4a;
+    --btn-active-text: #faf7f2;
+
+    border: 1px solid var(--btn-border);
+    background-color: var(--btn-bg);
+    color: var(--btn-text);
+    border-radius: 9999px;
+    padding: 0.375rem 0.875rem;
+    font-size: 0.8rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition:
+      background-color 150ms ease,
+      border-color 150ms ease,
+      color 150ms ease;
+  }
+
+  .bookshelf-filter-btn:hover {
+    border-color: var(--btn-active-border);
+  }
+
+  .bookshelf-filter-btn.is-active {
+    background-color: var(--btn-active-bg);
+    border-color: var(--btn-active-border);
+    color: var(--btn-active-text);
+  }
+
+  .bookshelf-filter-btn:focus-visible {
+    outline: 2px solid var(--btn-active-border);
+    outline-offset: 2px;
+  }
+
+  :global([data-theme='dark']) .bookshelf-header {
+    --shelf-bg: rgba(255, 255, 255, 0.02);
+    --shelf-border: rgba(255, 255, 255, 0.1);
+  }
+
+  :global([data-theme='dark']) .bookshelf-filter-btn {
+    --btn-bg: rgba(255, 255, 255, 0.03);
+    --btn-border: rgba(255, 255, 255, 0.12);
+    --btn-text: #d6d3d1;
+    --btn-active-bg: #134e4a;
+    --btn-active-border: #2dd4bf;
+    --btn-active-text: #f0fdfa;
+  }
+</style>

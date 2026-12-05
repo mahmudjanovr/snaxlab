@@ -1,0 +1,59 @@
+---
+import PageHead from '@/components/PageHead.astro'
+import { SITE } from '@/consts'
+import type { CollectionEntry } from 'astro:content'
+
+interface Props {
+  title?: string
+  description?: string
+  noindex?: boolean
+  book?: CollectionEntry<'bookshelf'>
+}
+
+const {
+  title,
+  description,
+  noindex = false,
+  book,
+} = Astro.props
+
+const resolvedTitle = book
+  ? `${book.data.title} — ${book.data.author}`
+  : title || 'Bookshelf'
+
+const resolvedDescription = book
+  ? book.data.reflection || `${book.data.author} — ${book.data.title}. ${SITE.title} kitob javonidan.`
+  : description || 'Shaxsiy kitob javoni: o‘qilgan asarlar, mulohazalar va iqtiboslar.'
+
+const jsonLd = book
+  ? {
+      '@context': 'https://schema.org',
+      '@type': 'Book',
+      name: book.data.title,
+      author: {
+        '@type': 'Person',
+        name: book.data.author,
+      },
+      inLanguage: book.data.lang || 'uz',
+      ...(book.data.publishedYear
+        ? { datePublished: String(book.data.publishedYear) }
+        : {}),
+    }
+  : null
+---
+
+<PageHead
+  title={resolvedTitle}
+  description={resolvedDescription}
+  noindex={noindex}
+/>
+
+{
+  jsonLd && (
+    <script
+      is:inline
+      type="application/ld+json"
+      set:html={JSON.stringify(jsonLd)}
+    />
+  )
+}

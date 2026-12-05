@@ -125,7 +125,15 @@ const pageTitle = 'SnaxLab Admin'
                 <input id="slug" name="slug" placeholder="auto-generated" />
               </label>
 
-            </label>
+              <label>
+                <span>Tags</span>
+                <input
+                  id="tags"
+                  name="tags"
+                  placeholder="books, literature, essay"
+                />
+              </label>
+            </div>
 
             <label>
               <span>Authors</span>
@@ -218,24 +226,38 @@ const pageTitle = 'SnaxLab Admin'
       const loadDraftBtn = document.querySelector('#loadDraftBtn')
       const copyMdxBtn = document.querySelector('#copyMdxBtn')
       const themeToggle = document.querySelector('#themeToggle')
-      const themeValue = themeToggle.querySelector('.theme-value')
+      const themeValue = themeToggle?.querySelector('.theme-value') || null
 
       const STORAGE_KEY = 'snaxlab-admin-draft-v1'
       const THEME_KEY = 'snaxlab-admin-theme'
 
+      function setMessage(text) {
+        if (message) {
+          message.textContent = text
+        }
+      }
+
       function setTheme(theme) {
         document.documentElement.dataset.theme = theme
-        localStorage.setItem(THEME_KEY, theme)
-        themeValue.textContent = theme === 'dark' ? 'Light' : 'Dark'
-        themeToggle.setAttribute('aria-pressed', theme === 'light')
-        themeToggle.setAttribute(
-          'aria-label',
-          `Switch to ${theme === 'dark' ? 'light' : 'dark'} mode`,
-        )
+        try {
+          localStorage.setItem(THEME_KEY, theme)
+        } catch {
+          // Ignore storage errors in restricted contexts
+        }
+        if (themeValue) {
+          themeValue.textContent = theme === 'dark' ? 'Light' : 'Dark'
+        }
+        if (themeToggle) {
+          themeToggle.setAttribute('aria-pressed', String(theme === 'light'))
+          themeToggle.setAttribute(
+            'aria-label',
+            `Switch to ${theme === 'dark' ? 'light' : 'dark'} mode`,
+          )
+        }
       }
 
       function slugify(value) {
-        return value
+        return String(value || '')
           .toLowerCase()
           .trim()
           .replace(/['\u2019]/g, '')
@@ -244,7 +266,7 @@ const pageTitle = 'SnaxLab Admin'
       }
 
       function splitList(value) {
-        return value
+        return String(value || '')
           .split(',')
           .map((item) => item.trim())
           .filter(Boolean)
@@ -259,20 +281,20 @@ const pageTitle = 'SnaxLab Admin'
       }
 
       function getData() {
-        const title = fields.title.value.trim()
+        const title = fields.title?.value.trim() || ''
         const autoSlug = slugify(title || 'untitled-post')
-        const slug = slugify(fields.slug.value || autoSlug)
+        const slug = slugify(fields.slug?.value || autoSlug)
 
         return {
-          password: fields.password.value,
+          password: fields.password?.value || '',
           title,
-          description: fields.description.value.trim(),
+          description: fields.description?.value.trim() || '',
           lang: 'uz',
-          draft: fields.draft.value === 'true',
+          draft: fields.draft?.value === 'true',
           slug,
-          tags: splitList(fields.tags.value),
-          authors: splitList(fields.authors.value || 'enscribe'),
-          body: fields.body.value.trim(),
+          tags: splitList(fields.tags?.value),
+          authors: splitList(fields.authors?.value || 'enscribe'),
+          body: fields.body?.value.trim() || '',
         }
       }
 
@@ -295,96 +317,154 @@ ${data.body}
         const data = getData()
         const mdx = makeMdx(data)
 
-        previewTitle.textContent = data.title || 'Your title will appear here'
-        previewDescription.textContent =
-          data.description || 'Your description preview will appear here.'
-        previewLang.textContent = 'UZ'
-        previewDate.textContent = today()
-        fileName.textContent = `src/content/blog/${data.slug}-uz.mdx`
-        mdxPreview.textContent = mdx
+        if (previewTitle) {
+          previewTitle.textContent = data.title || 'Your title will appear here'
+        }
+        if (previewDescription) {
+          previewDescription.textContent =
+            data.description || 'Your description preview will appear here.'
+        }
+        if (previewLang) previewLang.textContent = 'UZ'
+        if (previewDate) previewDate.textContent = today()
+        if (fileName) {
+          fileName.textContent = `src/content/blog/${data.slug}-uz.mdx`
+        }
+        if (mdxPreview) mdxPreview.textContent = mdx
 
         const words = data.body
           ? data.body.split(/\s+/).filter(Boolean).length
           : 0
-        wordCount.textContent = `${words} word${words === 1 ? '' : 's'}`
+        if (wordCount) {
+          wordCount.textContent = `${words} word${words === 1 ? '' : 's'}`
+        }
 
-        previewTags.innerHTML = ''
-        ;(data.tags.length ? data.tags : ['no tags yet']).forEach((tag) => {
-          const el = document.createElement('span')
-          el.textContent = tag
-          previewTags.appendChild(el)
-        })
+        if (previewTags) {
+          previewTags.innerHTML = ''
+          ;(data.tags.length ? data.tags : ['no tags yet']).forEach((tag) => {
+            const el = document.createElement('span')
+            el.textContent = tag
+            previewTags.appendChild(el)
+          })
+        }
       }
 
       function saveDraft() {
-        const data = getData()
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(data))
-        saveState.textContent = 'Autosaved'
-        window.setTimeout(() => (saveState.textContent = 'Autosave ready'), 900)
+        const { password: _password, ...draftData } = getData()
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(draftData))
+          if (saveState) {
+            saveState.textContent = 'Autosaved'
+            window.setTimeout(
+              () => (saveState.textContent = 'Autosave ready'),
+              900,
+            )
+          }
+        } catch {
+          if (saveState) {
+            saveState.textContent = 'Autosave unavailable'
+          }
+        }
       }
 
       function loadDraft() {
-        const raw = localStorage.getItem(STORAGE_KEY)
-        if (!raw) {
-          message.textContent = 'No saved draft found.'
+        let raw = null
+        try {
+          raw = localStorage.getItem(STORAGE_KEY)
+        } catch {
+          setMessage('Saved drafts are unavailable in this browser.')
           return
         }
 
-        const data = JSON.parse(raw)
+        if (!raw) {
+          setMessage('No saved draft found.')
+          return
+        }
+
+        let data
+        try {
+          data = JSON.parse(raw)
+          if (!data || typeof data !== 'object' || Array.isArray(data)) {
+            throw new Error('Invalid draft format')
+          }
+        } catch {
+          try {
+            localStorage.removeItem(STORAGE_KEY)
+          } catch {
+            // Ignore storage cleanup errors
+          }
+          setMessage(
+            'Saved draft was corrupted and could not be restored. It has been cleared.',
+          )
+          return
+        }
+
         Object.entries(data).forEach(([key, value]) => {
           if (!fields[key] || key === 'password') return
           fields[key].value = Array.isArray(value)
             ? value.join(', ')
-            : String(value)
+            : String(value ?? '')
         })
-        message.textContent = 'Draft loaded.'
+        if (fields.slug && data.slug) {
+          fields.slug.dataset.touched = 'true'
+        }
+        setMessage('Draft loaded.')
         updatePreview()
       }
 
       Object.values(fields).forEach((field) => {
+        if (!field) return
         field.addEventListener('input', () => {
-          if (field === fields.title && !fields.slug.dataset.touched) {
-            fields.slug.value = slugify(fields.title.value)
+          if (
+            field === fields.title &&
+            fields.slug &&
+            !fields.slug.dataset.touched
+          ) {
+            fields.slug.value = slugify(fields.title?.value)
           }
           updatePreview()
           saveDraft()
         })
       })
 
-      fields.slug.addEventListener('input', () => {
-        fields.slug.dataset.touched = 'true'
-      })
-
-      clearBtn.addEventListener('click', () => {
-        form.reset()
-        fields.authors.value = 'enscribe'
-        fields.slug.dataset.touched = ''
-        localStorage.removeItem(STORAGE_KEY)
-        message.textContent = 'Editor cleared.'
-        updatePreview()
-      })
-
-      loadDraftBtn.addEventListener('click', loadDraft)
-
-      copyMdxBtn.addEventListener('click', async () => {
-        try {
-          await navigator.clipboard.writeText(makeMdx(getData()))
-          message.textContent = 'MDX copied to clipboard.'
-        } catch {
-          message.textContent =
-            'Clipboard access is unavailable in this browser.'
+      fields.slug?.addEventListener('input', () => {
+        if (fields.slug) {
+          fields.slug.dataset.touched = 'true'
         }
       })
 
-      themeToggle.addEventListener('click', () => {
+      clearBtn?.addEventListener('click', () => {
+        form?.reset()
+        if (fields.authors) fields.authors.value = 'enscribe'
+        if (fields.slug) fields.slug.dataset.touched = ''
+        try {
+          localStorage.removeItem(STORAGE_KEY)
+        } catch {
+          // Ignore storage errors
+        }
+        setMessage('Editor cleared.')
+        updatePreview()
+      })
+
+      loadDraftBtn?.addEventListener('click', loadDraft)
+
+      copyMdxBtn?.addEventListener('click', async () => {
+        try {
+          await navigator.clipboard.writeText(makeMdx(getData()))
+          setMessage('MDX copied to clipboard.')
+        } catch {
+          setMessage('Clipboard access is unavailable in this browser.')
+        }
+      })
+
+      themeToggle?.addEventListener('click', () => {
         setTheme(
           document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark',
         )
       })
 
-      form.addEventListener('submit', async (event) => {
+      form?.addEventListener('submit', async (event) => {
         event.preventDefault()
-        message.textContent = 'Publishing...'
+        setMessage('Publishing...')
         form.classList.add('is-loading')
         form
           .querySelectorAll('button, input, select, textarea')
@@ -405,10 +485,28 @@ ${data.body}
             throw new Error(result.error || 'Publish failed')
           }
 
-          message.innerHTML = `Published successfully: <a href="${result.commitUrl}" target="_blank" rel="noreferrer">view commit</a>`
-          localStorage.removeItem(STORAGE_KEY)
+          if (message) {
+            message.textContent = 'Published successfully'
+            if (
+              typeof result.commitUrl === 'string' &&
+              result.commitUrl.startsWith('https://')
+            ) {
+              message.append(': ')
+              const link = document.createElement('a')
+              link.href = result.commitUrl
+              link.target = '_blank'
+              link.rel = 'noreferrer'
+              link.textContent = 'view commit'
+              message.appendChild(link)
+            }
+          }
+          try {
+            localStorage.removeItem(STORAGE_KEY)
+          } catch {
+            // Ignore storage errors
+          }
         } catch (error) {
-          message.textContent = error.message
+          setMessage(error?.message || 'Publish failed')
         } finally {
           form.classList.remove('is-loading')
           form
@@ -417,7 +515,7 @@ ${data.body}
         }
       })
 
-      previewDate.textContent = today()
+      if (previewDate) previewDate.textContent = today()
       setTheme(document.documentElement.dataset.theme || 'dark')
       updatePreview()
     </script>

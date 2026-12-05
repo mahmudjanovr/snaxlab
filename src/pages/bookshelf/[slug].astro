@@ -1,0 +1,298 @@
+---
+import BlogCard from '@/components/BlogCard.astro'
+import Breadcrumbs from '@/components/Breadcrumbs.astro'
+import Link from '@/components/Link.astro'
+import BookStatusBadge from '@/components/bookshelf/BookStatusBadge.astro'
+import BookshelfHead from '@/components/bookshelf/BookshelfHead.astro'
+import QuoteBlock from '@/components/bookshelf/QuoteBlock.astro'
+import { Badge } from '@/components/ui/badge'
+import { buttonVariants } from '@/components/ui/button'
+import Layout from '@/layouts/Layout.astro'
+import { getAllBooks, getRelatedPostsForBook } from '@/lib/bookshelf-utils'
+import { formatDate } from '@/lib/utils'
+import type { ImageMetadata } from 'astro'
+import { Image } from 'astro:assets'
+import { render } from 'astro:content'
+
+export async function getStaticPaths() {
+  const books = await getAllBooks()
+  return books.map((book) => ({
+    params: { slug: book.id },
+    props: { book },
+  }))
+}
+
+const { book } = Astro.props
+const { Content } = await render(book)
+const relatedPosts = await getRelatedPostsForBook(book)
+
+const {
+  title,
+  author,
+  cover,
+  status,
+  startedDate,
+  finishedDate,
+  publishedYear,
+  reflection,
+  quotes = [],
+  tags = [],
+} = book.data
+
+const hasBody = Boolean(book.body && book.body.trim().length > 0)
+---
+
+<Layout class="max-w-3xl">
+  <BookshelfHead slot="head" book={book} />
+
+  <Breadcrumbs
+    items={[
+      { href: '/bookshelf', label: 'Bookshelf', icon: 'lucide:book-open' },
+      { label: title, icon: 'lucide:book-text' },
+    ]}
+  />
+
+  <article class="flex flex-col gap-y-8 py-2">
+    <header class="book-masthead rounded-xl border p-6 sm:p-8">
+      <div class="flex flex-col gap-6 sm:flex-row sm:items-start">
+        <div class="book-detail-cover shrink-0" aria-hidden="true">
+          {
+            cover ? (
+              typeof cover === 'string' ? (
+                <img
+                  src={cover}
+                  alt={`${title} — ${author} muqovasi`}
+                  loading="eager"
+                  class="h-full w-full object-cover"
+                />
+              ) : (
+                <Image
+                  src={cover as ImageMetadata}
+                  alt={`${title} — ${author} muqovasi`}
+                  width={320}
+                  height={480}
+                  class="h-full w-full object-cover"
+                />
+              )
+            ) : (
+              <div class="book-detail-fallback">
+                <span class="book-detail-author">{author}</span>
+                <span class="book-detail-title">{title}</span>
+              </div>
+            )
+          }
+        </div>
+
+        <div class="flex min-w-0 grow flex-col gap-y-3">
+          <div class="flex flex-wrap items-center gap-2">
+            <BookStatusBadge status={status} />
+            {
+              publishedYear && (
+                <span class="text-muted-foreground text-xs">
+                  {publishedYear}-yil nashri
+                </span>
+              )
+            }
+          </div>
+
+          <h1 class="book-serif text-3xl font-semibold leading-tight sm:text-4xl">
+            {title}
+          </h1>
+
+          <p class="text-muted-foreground text-base sm:text-lg">{author}</p>
+
+          {
+            (startedDate || finishedDate) && (
+              <dl class="text-muted-foreground mt-1 flex flex-wrap gap-x-5 gap-y-1 text-xs sm:text-sm">
+                {startedDate && (
+                  <div class="flex items-baseline gap-1.5">
+                    <dt>Boshlangan:</dt>
+                    <dd class="text-foreground">
+                      <time datetime={startedDate.toISOString()}>
+                        {formatDate(startedDate)}
+                      </time>
+                    </dd>
+                  </div>
+                )}
+                {finishedDate && (
+                  <div class="flex items-baseline gap-1.5">
+                    <dt>Tugatilgan:</dt>
+                    <dd class="text-foreground">
+                      <time datetime={finishedDate.toISOString()}>
+                        {formatDate(finishedDate)}
+                      </time>
+                    </dd>
+                  </div>
+                )}
+              </dl>
+            )
+          }
+
+          {
+            tags.length > 0 && (
+              <div class="mt-2 flex flex-wrap gap-2">
+                {tags.map((tag) => (
+                  <Badge variant="secondary">{tag}</Badge>
+                ))}
+              </div>
+            )
+          }
+        </div>
+      </div>
+    </header>
+
+    {
+      reflection && (
+        <section aria-labelledby="book-reflection-heading">
+          <h2 id="book-reflection-heading" class="sr-only">
+            Qisqa mulohaza
+          </h2>
+          <p class="book-reflection rounded-r-lg border-l-2 px-5 py-4 text-base leading-relaxed sm:text-lg">
+            {reflection}
+          </p>
+        </section>
+      )
+    }
+
+    {
+      hasBody && (
+        <section
+          class="prose max-w-none"
+          aria-labelledby="book-notes-heading"
+        >
+          <h2 id="book-notes-heading" class="sr-only">
+            Mutolaa qaydlari
+          </h2>
+          <Content />
+        </section>
+      )
+    }
+
+    {
+      quotes.length > 0 && (
+        <section class="flex flex-col gap-y-3" aria-labelledby="book-quotes-heading">
+          <h2 id="book-quotes-heading" class="book-serif text-xl font-medium">
+            Tanlangan iqtiboslar
+          </h2>
+          <div>
+            {quotes.map((quote) => (
+              <QuoteBlock
+                text={quote.text}
+                note={quote.note}
+                page={quote.page}
+              />
+            ))}
+          </div>
+        </section>
+      )
+    }
+
+    {
+      relatedPosts.length > 0 && (
+        <section
+          class="flex flex-col gap-y-4 border-t pt-6"
+          aria-labelledby="related-posts-heading"
+        >
+          <h2 id="related-posts-heading" class="book-serif text-xl font-medium">
+            Bog&apos;liq maqolalar
+          </h2>
+          <ul class="flex flex-col gap-4">
+            {relatedPosts.map((post) => (
+              <li>
+                <BlogCard entry={post} />
+              </li>
+            ))}
+          </ul>
+        </section>
+      )
+    }
+
+    <div class="border-t pt-6">
+      <Link
+        href="/bookshelf"
+        class={buttonVariants({ variant: 'outline' }) + ' group'}
+      >
+        <span class="transition-transform group-hover:-translate-x-1">&larr;</span>
+        Kitob javoniga qaytish
+      </Link>
+    </div>
+  </article>
+</Layout>
+
+<style>
+  .book-masthead {
+    --mast-bg: #faf7f2;
+    --mast-border: #e6dfd3;
+    --cover-bg: #f3ede2;
+    --cover-border: #ddd4c5;
+    --accent-teal: #134e4a;
+
+    background-color: var(--mast-bg);
+    border-color: var(--mast-border);
+  }
+
+  .book-serif {
+    font-family: Georgia, 'Times New Roman', serif;
+  }
+
+  .book-detail-cover {
+    width: 7.5rem;
+    aspect-ratio: 2 / 3;
+    border-radius: 0.5rem;
+    overflow: hidden;
+    border: 1px solid var(--cover-border);
+    background-color: var(--cover-bg);
+  }
+
+  @media (min-width: 640px) {
+    .book-detail-cover {
+      width: 9rem;
+    }
+  }
+
+  .book-detail-fallback {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    height: 100%;
+    padding: 0.75rem;
+    border-left: 4px solid var(--accent-teal);
+    font-family: Georgia, 'Times New Roman', serif;
+  }
+
+  .book-detail-author {
+    font-size: 0.65rem;
+    line-height: 1.3;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--accent-teal);
+  }
+
+  .book-detail-title {
+    font-size: 0.95rem;
+    line-height: 1.3;
+    font-weight: 600;
+  }
+
+  .book-reflection {
+    --refl-bg: #faf7f2;
+    --refl-border: #134e4a;
+
+    background-color: var(--refl-bg);
+    border-left-color: var(--refl-border);
+    font-family: Georgia, 'Times New Roman', serif;
+  }
+
+  :global([data-theme='dark']) .book-masthead {
+    --mast-bg: rgba(255, 255, 255, 0.02);
+    --mast-border: rgba(255, 255, 255, 0.1);
+    --cover-bg: rgba(255, 255, 255, 0.03);
+    --cover-border: rgba(255, 255, 255, 0.12);
+    --accent-teal: #5eead4;
+  }
+
+  :global([data-theme='dark']) .book-reflection {
+    --refl-bg: rgba(19, 78, 74, 0.14);
+    --refl-border: #2dd4bf;
+  }
+</style>

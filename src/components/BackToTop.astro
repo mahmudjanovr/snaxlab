@@ -10,15 +10,41 @@
   ↑
 </button>
 
-<script is:inline>
-  const btn = document.getElementById('back-to-top');
-  if (btn) {
-    const toggle = () => {
-      const show = window.scrollY > 600;
-      btn.classList.toggle('hidden', !show);
-    };
-    toggle();
-    window.addEventListener('scroll', toggle, { passive: true });
-    btn.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
+<script>
+  let cleanupBackToTop: (() => void) | null = null
+
+  function teardownBackToTop() {
+    if (cleanupBackToTop) {
+      cleanupBackToTop()
+      cleanupBackToTop = null
+    }
   }
+
+  function initBackToTop() {
+    teardownBackToTop()
+
+    const btn = document.getElementById('back-to-top')
+    if (!btn) return
+
+    const toggle = () => {
+      const show = window.scrollY > 600
+      btn.classList.toggle('hidden', !show)
+    }
+
+    const scrollToTop = () => {
+      window.scrollTo({ top: 0, behavior: 'smooth' })
+    }
+
+    toggle()
+    window.addEventListener('scroll', toggle, { passive: true })
+    btn.addEventListener('click', scrollToTop)
+
+    cleanupBackToTop = () => {
+      window.removeEventListener('scroll', toggle)
+      btn.removeEventListener('click', scrollToTop)
+    }
+  }
+
+  document.addEventListener('astro:before-swap', teardownBackToTop)
+  document.addEventListener('astro:page-load', initBackToTop)
 </script>

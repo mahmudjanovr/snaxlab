@@ -1,0 +1,96 @@
+---
+interface Props {
+  status: 'read' | 'reading' | 'want-to-read'
+  class?: string
+}
+
+const { status, class: className = '' } = Astro.props
+
+const STATUS_MAP = {
+  read: {
+    label: "O'qilgan",
+    tone: 'is-read',
+  },
+  reading: {
+    label: "O'qilmoqda",
+    tone: 'is-reading',
+  },
+  'want-to-read': {
+    label: 'Rejada',
+    tone: 'is-want',
+  },
+} as const
+
+const current = STATUS_MAP[status] ?? STATUS_MAP.read
+---
+
+<span class:list={['book-status-badge', current.tone, className]}>
+  <span class="book-status-dot" aria-hidden="true"></span>
+  <span>{current.label}</span>
+</span>
+
+<style>
+  .book-status-badge {
+    --badge-bg: #f6f1e7;
+    --badge-border: #dfd6c7;
+    --badge-text: #134e4a;
+    --dot-color: #0f766e;
+
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    padding: 0.2rem 0.6rem;
+    border-radius: 9999px;
+    border: 1px solid var(--badge-border);
+    background-color: var(--badge-bg);
+    color: var(--badge-text);
+    font-size: 0.72rem;
+    font-weight: 500;
+    letter-spacing: 0.02em;
+    line-height: 1.25;
+    white-space: nowrap;
+  }
+
+  .book-status-badge.is-reading {
+    --badge-bg: #eef6f5;
+    --badge-border: #99d5ce;
+    --badge-text: #115e59;
+    --dot-color: #0d9488;
+  }
+
+  .book-status-badge.is-want {
+    --badge-bg: #f7f5f0;
+    --badge-border: #e2ddd3;
+    --badge-text: #57534e;
+    --dot-color: #78716c;
+  }
+
+  .book-status-dot {
+    width: 0.375rem;
+    height: 0.375rem;
+    border-radius: 9999px;
+    background-color: var(--dot-color);
+    flex-shrink: 0;
+  }
+
+  :global([data-theme='dark']) .book-status-badge {
+    --badge-bg: rgba(19, 78, 74, 0.22);
+    --badge-border: rgba(45, 212, 191, 0.28);
+    --badge-text: #99f6e4;
+    --dot-color: #2dd4bf;
+  }
+
+  :global([data-theme='dark']) .book-status-badge.is-reading {
+    --badge-bg: rgba(13, 148, 136, 0.22);
+    --badge-border: rgba(94, 234, 212, 0.36);
+    --badge-text: #ccfbf1;
+    --dot-color: #5eead4;
+  }
+
+  :global([data-theme='dark']) .book-status-badge.is-want {
+    --badge-bg: rgba(68, 64, 60, 0.32);
+    --badge-border: rgba(168, 162, 158, 0.24);
+    --badge-text: #d6d3d1;
+    --dot-color: #a8a29e;
+  }
+</style>

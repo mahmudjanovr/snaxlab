@@ -1,8 +1,10 @@
 ---
 import Breadcrumbs from '@/components/Breadcrumbs.astro'
+import Link from '@/components/Link.astro'
 import PostHead from '@/components/PostHead.astro'
 import PostNavigation from '@/components/PostNavigation.astro'
 import Layout from '@/layouts/Layout.astro'
+import { getBooksForPost } from '@/lib/bookshelf-utils'
 import {
   getAdjacentPosts,
   getAllPostsAndSubposts,
@@ -24,6 +26,7 @@ const currentPostId = Astro.params.id
 const { Content } = await render(post)
 
 const postReadingTime = await getPostReadingTime(currentPostId)
+const relatedBooks = await getBooksForPost(currentPostId)
 
 const {
   newer: newerPost,
@@ -81,6 +84,25 @@ const {
     >
       <Content />
     </article>
+
+    {
+      relatedBooks.length > 0 && (
+        <aside
+          class="border-border bg-secondary/20 col-start-2 rounded-lg border px-4 py-3 text-sm"
+          aria-label="Bog'liq kitob"
+        >
+          <span class="text-muted-foreground">Kitob javonida: </span>
+          {relatedBooks.map((book, index) => (
+            <>
+              {index > 0 && <span class="text-muted-foreground">, </span>}
+              <Link href={`/bookshelf/${book.id}`} underline class="font-medium">
+                {book.data.title} ({book.data.author})
+              </Link>
+            </>
+          ))}
+        </aside>
+      )
+    }
 
     <hr class="border-border col-start-2" />
 

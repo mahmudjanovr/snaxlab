@@ -1,5 +1,5 @@
 import { glob } from 'astro/loaders';
-import { defineCollection, z } from 'astro:content';
+import { defineCollection, reference, z } from 'astro:content';
 const blog = defineCollection({
     loader: glob({ pattern: '**/*.{md,mdx}', base: './src/content/blog' }),
     schema: ({ image }) => z.object({
@@ -41,4 +41,26 @@ const projects = defineCollection({
         endDate: z.coerce.date().optional(),
     }),
 });
-export const collections = { blog, authors, projects };
+const bookshelf = defineCollection({
+    loader: glob({ pattern: '**/*.{md,mdx}', base: './src/content/bookshelf' }),
+    schema: ({ image }) => z.object({
+        title: z.string(),
+        author: z.string(),
+        cover: image().or(z.string().url()).optional(),
+        status: z.enum(['read', 'reading', 'want-to-read']),
+        startedDate: z.coerce.date().optional(),
+        finishedDate: z.coerce.date().optional(),
+        publishedYear: z.number().int().optional(),
+        reflection: z.string().optional(),
+        quotes: z.array(z.object({
+            text: z.string(),
+            note: z.string().optional(),
+            page: z.string().optional(),
+        })).optional(),
+        relatedPosts: z.array(reference('blog')).optional(),
+        tags: z.array(z.string()).optional(),
+        lang: z.literal('uz').default('uz'),
+        draft: z.boolean().optional(),
+    }),
+});
+export const collections = { blog, authors, projects, bookshelf };

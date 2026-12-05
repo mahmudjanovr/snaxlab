@@ -1,0 +1,48 @@
+---
+interface Props {
+  text: string
+  note?: string
+  page?: string
+}
+
+const { text, note, page } = Astro.props
+---
+
+<figure class="quote-block my-6 rounded-r-lg border-l-2 px-5 py-4">
+  <blockquote class="quote-text text-base leading-relaxed italic">
+    <p>{text}</p>
+  </blockquote>
+  {
+    (note || page) && (
+      <figcaption class="text-muted-foreground mt-3 flex flex-wrap items-baseline gap-x-3 gap-y-1 text-xs leading-relaxed">
+        {page && <span class="quote-page font-medium">{page}-bet</span>}
+        {note && <span>{note}</span>}
+      </figcaption>
+    )
+  }
+</figure>
+
+<style>
+  .quote-block {
+    --quote-bg: #faf7f2;
+    --quote-border: #134e4a;
+    --quote-page: #134e4a;
+
+    background-color: var(--quote-bg);
+    border-left-color: var(--quote-border);
+  }
+
+  .quote-text {
+    font-family: Georgia, 'Times New Roman', serif;
+  }
+
+  .quote-page {
+    color: var(--quote-page);
+  }
+
+  :global([data-theme='dark']) .quote-block {
+    --quote-bg: rgba(19, 78, 74, 0.14);
+    --quote-border: #2dd4bf;
+    --quote-page: #5eead4;
+  }
+</style>

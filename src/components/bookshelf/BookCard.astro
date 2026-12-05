@@ -1,0 +1,197 @@
+---
+import Link from '@/components/Link.astro'
+import BookStatusBadge from '@/components/bookshelf/BookStatusBadge.astro'
+import { formatDate } from '@/lib/utils'
+import type { ImageMetadata } from 'astro'
+import { Image } from 'astro:assets'
+import type { CollectionEntry } from 'astro:content'
+
+interface Props {
+  book: CollectionEntry<'bookshelf'>
+}
+
+const { book } = Astro.props
+const {
+  title,
+  author,
+  cover,
+  status,
+  finishedDate,
+  publishedYear,
+  reflection,
+  relatedPosts,
+} = book.data
+
+const href = `/bookshelf/${book.id}`
+const hasRelatedPost = Array.isArray(relatedPosts) && relatedPosts.length > 0
+const dateLabel = finishedDate
+  ? formatDate(finishedDate)
+  : publishedYear
+    ? String(publishedYear)
+    : null
+---
+
+<article class="book-card group relative rounded-xl border p-4 transition-colors duration-200">
+  <div class="flex gap-4 sm:gap-5">
+    <div class="book-cover-frame shrink-0" aria-hidden="true">
+      {
+        cover ? (
+          typeof cover === 'string' ? (
+            <img
+              src={cover}
+              alt={`${title} — ${author} muqovasi`}
+              loading="lazy"
+              decoding="async"
+              class="h-full w-full object-cover"
+            />
+          ) : (
+            <Image
+              src={cover as ImageMetadata}
+              alt={`${title} — ${author} muqovasi`}
+              width={240}
+              height={360}
+              class="h-full w-full object-cover"
+            />
+          )
+        ) : (
+          <div class="book-cover-fallback">
+            <span class="book-cover-author">{author}</span>
+            <span class="book-cover-title">{title}</span>
+          </div>
+        )
+      }
+    </div>
+
+    <div class="flex min-w-0 grow flex-col justify-between gap-2">
+      <div>
+        <div class="mb-2 flex flex-wrap items-center gap-2">
+          <BookStatusBadge status={status} />
+          {
+            dateLabel && (
+              <span class="text-muted-foreground text-xs">{dateLabel}</span>
+            )
+          }
+        </div>
+
+        <h3 class="book-title text-lg font-medium leading-snug">
+          <Link
+            href={href}
+            class="book-card-link after:absolute after:inset-0 focus-visible:outline-none"
+          >
+            {title}
+          </Link>
+        </h3>
+        <p class="text-muted-foreground mt-0.5 text-sm">{author}</p>
+
+        {
+          reflection && (
+            <p class="text-foreground/80 mt-2.5 line-clamp-2 text-sm leading-relaxed">
+              {reflection}
+            </p>
+          )
+        }
+      </div>
+
+      {
+        hasRelatedPost && (
+          <div class="book-meta-foot pt-1 text-xs">
+            <span>Maqola mavjud &rarr;</span>
+          </div>
+        )
+      }
+    </div>
+  </div>
+</article>
+
+<style>
+  .book-card {
+    --card-bg: #faf7f2;
+    --card-hover: #f4efe6;
+    --card-border: #e6dfd3;
+    --accent-teal: #134e4a;
+    --cover-bg: #f3ede2;
+    --cover-border: #ddd4c5;
+
+    background-color: var(--card-bg);
+    border-color: var(--card-border);
+  }
+
+  .book-card:hover {
+    background-color: var(--card-hover);
+  }
+
+  .book-card:has(.book-card-link:focus-visible) {
+    outline: 2px solid var(--accent-teal);
+    outline-offset: 2px;
+  }
+
+  .book-cover-frame {
+    width: 4.75rem;
+    aspect-ratio: 2 / 3;
+    border-radius: 0.375rem;
+    overflow: hidden;
+    border: 1px solid var(--cover-border);
+    background-color: var(--cover-bg);
+  }
+
+  @media (min-width: 640px) {
+    .book-cover-frame {
+      width: 5.5rem;
+    }
+  }
+
+  .book-cover-fallback {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    height: 100%;
+    padding: 0.5rem;
+    border-left: 3px solid var(--accent-teal);
+    font-family: Georgia, 'Times New Roman', serif;
+  }
+
+  .book-cover-author {
+    font-size: 0.5625rem;
+    line-height: 1.2;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--accent-teal);
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  .book-cover-title {
+    font-size: 0.7rem;
+    line-height: 1.25;
+    font-weight: 600;
+    color: inherit;
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  .book-title {
+    font-family: Georgia, 'Times New Roman', serif;
+  }
+
+  .book-card-link:hover {
+    color: var(--accent-teal);
+  }
+
+  .book-meta-foot {
+    color: var(--accent-teal);
+    font-weight: 500;
+  }
+
+  :global([data-theme='dark']) .book-card {
+    --card-bg: rgba(255, 255, 255, 0.02);
+    --card-hover: rgba(255, 255, 255, 0.045);
+    --card-border: rgba(255, 255, 255, 0.1);
+    --accent-teal: #5eead4;
+    --cover-bg: rgba(255, 255, 255, 0.03);
+    --cover-border: rgba(255, 255, 255, 0.12);
+  }
+</style>
