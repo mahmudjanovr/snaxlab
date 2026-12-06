@@ -1,7 +1,17 @@
 import { getGitHubEnv } from './env.js'
 import { HttpError } from './response.js'
 
+const encoder = new TextEncoder()
 const decoder = new TextDecoder()
+
+function encodeBase64Utf8(text) {
+  const bytes = encoder.encode(String(text ?? ''))
+  let binary = ''
+  for (let i = 0; i < bytes.length; i += 1) {
+    binary += String.fromCharCode(bytes[i])
+  }
+  return btoa(binary)
+}
 
 function decodeBase64Utf8(base64Str) {
   const cleaned = String(base64Str || '').replace(/\s+/g, '')
@@ -21,7 +31,7 @@ function encodeRepoPath(repoPath) {
     .join('/')
 }
 
-function mapGitHubError(status, githubMessage) {
+function mapGitHubError(status, githubMessage, details = undefined) {
   const safeMessage =
     typeof githubMessage === 'string' && githubMessage.trim()
       ? githubMessage.trim()
@@ -34,7 +44,7 @@ function mapGitHubError(status, githubMessage) {
     return new HttpError(404, 'GITHUB_NOT_FOUND', `GitHub resource not found: ${safeMessage}`)
   }
   if (status === 409) {
-    return new HttpError(409, 'GITHUB_CONFLICT', `GitHub SHA conflict: ${safeMessage}`)
+    return new HttpError(409, 'GITHUB_CONFLICT', `GitHub SHA conflict: ${safeMessage}`, details)
   }
   if (status === 422) {
     return new HttpError(422, 'GITHUB_VALIDATION_ERROR', `GitHub validation error: ${safeMessage}`)
@@ -49,23 +59,35 @@ export function createGitHubClient(
   const { token, owner, repo, branch } = getGitHubEnv(env)
   const baseUrl = `https://api.github.com/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/contents`
 
-  async function requestContents(repoPath, { ref = branch } = {}) {
+  async function requestContents(
+    repoPath,
+    { method = 'GET', ref = branch, body = undefined } = {},
+  ) {
     const encodedPath = encodeRepoPath(repoPath)
-    const url = `${baseUrl}/${encodedPath}?ref=${encodeURIComponent(ref)}`
+    const url =
+      method === 'GET'
+        ? `${baseUrl}/${encodedPath}?ref=${encodeURIComponent(ref)}`
+        : `${baseUrl}/${encodedPath}`
 
     const controller = new AbortController()
     const timer = setTimeout(() => controller.abort(), timeoutMs)
 
     let response
     try {
+      const headers = {
+        Authorization: `Bearer ${token}`,
+        Accept: 'application/vnd.github+json',
+        'X-GitHub-Api-Version': '2022-11-28',
+        'User-Agent': 'snaxlab-admin',
+      }
+      if (body !== undefined) {
+        headers['Content-Type'] = 'application/json'
+      }
+
       response = await fetchImpl(url, {
-        method: 'GET',
-        headers: {
-          Authorization: `Bearer ${token}`,
-          Accept: 'application/vnd.github+json',
-          'X-GitHub-Api-Version': '2022-11-28',
-          'User-Agent': 'snaxlab-admin',
-        },
+        method,
+        headers,
+        body: body !== undefined ? JSON.stringify(body) : undefined,
         signal: controller.signal,
       })
     } catch (error) {
@@ -131,6 +153,74 @@ export function createGitHubClient(
         type: entry.type,
         size: entry.size,
       }))
+    },
+
+    async putFile(repoPath, { content, message, sha = undefined, ref = branch } = {}) {
+      const payload = {
+        message: message || `Update ${repoPath}`,
+        content: encodeBase64Utf8(content),
+        branch: ref,
+        ...(sha ? { sha } : {}),
+      }
+
+      try {
+        const data = await requestContents(repoPath, {
+          method: 'PUT',
+          ref,
+          body: payload,
+        })
+        return {
+          path: data.content?.path || repoPath,
+          sha: data.content?.sha || null,
+          commitSha: data.commit?.sha || null,
+          commitUrl: data.commit?.html_url || null,
+        }
+      } catch (error) {
+        if (error instanceof HttpError && error.status === 409) {
+          const latestSha = await this.getFileSha(repoPath, { ref }).catch(() => null)
+          throw new HttpError(
+            409,
+            'GITHUB_CONFLICT',
+            error.message,
+            { path: repoPath, latestSha },
+          )
+        }
+        throw error
+      }
+    },
+
+    async deleteFile(repoPath, { sha, message, ref = branch } = {}) {
+      if (!sha) {
+        throw new HttpError(400, 'MISSING_SHA', 'File SHA is required for deletion.')
+      }
+
+      try {
+        const data = await requestContents(repoPath, {
+          method: 'DELETE',
+          ref,
+          body: {
+            message: message || `Delete ${repoPath}`,
+            sha,
+            branch: ref,
+          },
+        })
+        return {
+          deleted: repoPath,
+          commitSha: data.commit?.sha || null,
+          commitUrl: data.commit?.html_url || null,
+        }
+      } catch (error) {
+        if (error instanceof HttpError && error.status === 409) {
+          const latestSha = await this.getFileSha(repoPath, { ref }).catch(() => null)
+          throw new HttpError(
+            409,
+            'GITHUB_CONFLICT',
+            error.message,
+            { path: repoPath, latestSha },
+          )
+        }
+        throw error
+      }
     },
   }
 }

@@ -3,7 +3,7 @@ import PageHead from '@/components/PageHead.astro'
 import Layout from '@/layouts/Layout.astro'
 import { getCollection } from 'astro:content'
 
-const posts = await getCollection('blog', ({ data }) => !data.draft)
+const posts = await getCollection('blog', ({ data }) => !data.draft && !data.archived)
 const items = posts
   .map((p) => ({
     id: p.id,

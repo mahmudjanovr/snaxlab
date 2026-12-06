@@ -1,9 +1,10 @@
 export class HttpError extends Error {
-  constructor(status, code, message) {
+  constructor(status, code, message, details = undefined) {
     super(message)
     this.name = 'HttpError'
     this.status = status
     this.code = code
+    this.details = details
   }
 }
 
@@ -23,7 +24,7 @@ export function jsonResponse(status, body, extraHeaders = {}) {
   })
 }
 
-export function errorResponse(status, code, message, extraHeaders = {}) {
+export function errorResponse(status, code, message, extraHeaders = {}, details = undefined) {
   return jsonResponse(
     status,
     {
@@ -31,6 +32,7 @@ export function errorResponse(status, code, message, extraHeaders = {}) {
       error: {
         code,
         message,
+        ...(details !== undefined ? { details } : {}),
       },
     },
     extraHeaders,
@@ -39,7 +41,7 @@ export function errorResponse(status, code, message, extraHeaders = {}) {
 
 export function handleApiError(error) {
   if (error instanceof HttpError) {
-    return errorResponse(error.status, error.code, error.message)
+    return errorResponse(error.status, error.code, error.message, {}, error.details)
   }
 
   return errorResponse(500, 'INTERNAL_ERROR', 'An unexpected server error occurred.')

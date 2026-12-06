@@ -6,13 +6,13 @@ export async function getAllAuthors() {
 export async function getAllPosts() {
   const posts = await getCollection('blog')
   return posts
-    .filter((post) => !post.data.draft && !isSubpost(post.id))
+    .filter((post) => !post.data.draft && !post.data.archived && !isSubpost(post.id))
     .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf())
 }
 export async function getAllPostsAndSubposts() {
   const posts = await getCollection('blog')
   return posts
-    .filter((post) => !post.data.draft)
+    .filter((post) => !post.data.draft && !post.data.archived)
     .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf())
 }
 export async function getAllProjects() {
@@ -43,7 +43,8 @@ export async function getAdjacentPosts(currentId) {
         (post) =>
           isSubpost(post.id) &&
           getParentId(post.id) === parentId &&
-          !post.data.draft,
+          !post.data.draft &&
+          !post.data.archived,
       )
       .sort((a, b) => {
         const dateDiff = a.data.date.valueOf() - b.data.date.valueOf()
@@ -110,6 +111,7 @@ export async function getSubpostsForParent(parentId) {
     .filter(
       (post) =>
         !post.data.draft &&
+        !post.data.archived &&
         isSubpost(post.id) &&
         getParentId(post.id) === parentId,
     )

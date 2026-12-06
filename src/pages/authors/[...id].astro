@@ -41,7 +41,7 @@ const authorPosts = await getPostsByAuthor(author.id)
       authorPosts.length > 0 ? (
         <ul class="flex flex-col gap-4">
           {authorPosts
-            .filter((post) => !post.data.draft)
+            .filter((post) => !post.data.draft && !post.data.archived)
             .map((post) => (
               <li>
                 <BlogCard entry={post} />
