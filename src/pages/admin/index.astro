@@ -1,0 +1,8 @@
+---
+import AdminLayout from '@/layouts/AdminLayout.astro'
+import AdminApp from '@/components/admin/AdminApp.jsx'
+---
+
+<AdminLayout title="Admin — Mahmudjonov formati">
+  <AdminApp client:only="react" initialPath="/admin" />
+</AdminLayout>
