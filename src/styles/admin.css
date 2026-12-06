@@ -293,3 +293,34 @@
   opacity: 0.5;
   cursor: not-allowed;
 }
+
+.admin-root .admin-dropzone {
+  border: 1px dashed var(--admin-border-strong);
+  border-radius: var(--admin-radius);
+  background-color: var(--admin-surface);
+  transition: border-color 150ms ease, background-color 150ms ease;
+}
+
+.admin-root .admin-dropzone-active {
+  border-color: var(--admin-gold);
+  background-color: var(--admin-gold-soft);
+}
+
+.admin-root .admin-media-card {
+  background-color: var(--admin-surface);
+  border: 1px solid var(--admin-border);
+  border-radius: var(--admin-radius);
+  overflow: hidden;
+  transition: border-color 150ms ease;
+}
+
+.admin-root .admin-media-card:hover {
+  border-color: var(--admin-border-strong);
+}
+
+.admin-root .admin-progress-fill-gold {
+  height: 100%;
+  background-color: var(--admin-gold);
+  border-radius: 9999px;
+  transition: width 150ms ease;
+}

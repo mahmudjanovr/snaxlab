@@ -46,7 +46,7 @@ async function importJsxComponent(relativePath, tempDir) {
     /from\s+['"](\.[^'"]+)['"]/g,
     (full, relSpecifier) => {
       if (relSpecifier.endsWith('.jsx')) {
-        return full
+        return `from './${path.basename(relSpecifier, '.jsx')}.mjs'`
       }
       const targetUrl = new URL(relSpecifier, absPath).href
       return `from '${targetUrl}'`
@@ -249,11 +249,12 @@ test('AdminApp renders accessible loading state on initial mount and uses synchr
   const testsDir = path.dirname(new URL(import.meta.url).pathname)
   const tempDir = await mkdtemp(path.join(testsDir, '.tmp-admin-app-'))
   try {
-    // Transpile LoginView, AdminShell, DashboardView, and PostsView into tempDir too so AdminApp's relative .jsx imports resolve
+    // Transpile LoginView, AdminShell, DashboardView, PostsView, and MediaView into tempDir too so AdminApp's relative .jsx imports resolve
     await importJsxComponent('../src/components/admin/LoginView.jsx', tempDir)
     await importJsxComponent('../src/components/admin/AdminShell.jsx', tempDir)
     await importJsxComponent('../src/components/admin/DashboardView.jsx', tempDir)
     await importJsxComponent('../src/components/admin/PostsView.jsx', tempDir)
+    await importJsxComponent('../src/components/admin/MediaView.jsx', tempDir)
 
     const absPath = new URL('../src/components/admin/AdminApp.jsx', import.meta.url)
     const source = await readFile(absPath, 'utf8')

@@ -16,6 +16,7 @@ import {
 import AdminShell from './AdminShell.jsx'
 import DashboardView from './DashboardView.jsx'
 import LoginView from './LoginView.jsx'
+import MediaView from './MediaView.jsx'
 import PostsView from './PostsView.jsx'
 
 function syncBrowserUrl(targetUrl, { replace = true } = {}) {
@@ -148,6 +149,8 @@ export default function AdminApp({ api = adminApi, initialPath = '/admin' }) {
         />
       ) : activeSection === 'posts' ? (
         <PostsView api={api} onSessionExpired={onSessionExpired} />
+      ) : activeSection === 'media' ? (
+        <MediaView api={api} onSessionExpired={onSessionExpired} />
       ) : null}
     </AdminShell>
   )
