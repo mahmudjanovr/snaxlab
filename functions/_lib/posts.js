@@ -140,15 +140,30 @@ export function parseMdx(rawText) {
     if (!trimmed || trimmed.startsWith('#')) continue
 
     if (currentArrayKey && /^\s*-\s+/.test(line)) {
-      const itemValue = parseScalar(line.replace(/^\s*-\s+/, ''))
+      const rawItem = line.replace(/^\s*-\s+/, '')
+      if (/^[A-Za-z0-9_-]+\s*:(\s|$)/.test(rawItem)) {
+        throw new HttpError(
+          400,
+          'INVALID_FRONTMATTER',
+          'Nested YAML mappings in frontmatter are not supported.',
+        )
+      }
+      const itemValue = parseScalar(rawItem)
       frontmatter[currentArrayKey].push(itemValue)
       continue
     }
 
+    if (/^\s+/.test(line)) {
+      throw new HttpError(
+        400,
+        'INVALID_FRONTMATTER',
+        'Nested YAML mappings or unsupported indented frontmatter structures are not supported.',
+      )
+    }
+
     const kvMatch = line.match(/^([A-Za-z0-9_-]+)\s*:\s*(.*)$/)
     if (!kvMatch) {
-      currentArrayKey = null
-      continue
+      throw new HttpError(400, 'INVALID_FRONTMATTER', 'Malformed YAML frontmatter line.')
     }
 
     const key = kvMatch[1]

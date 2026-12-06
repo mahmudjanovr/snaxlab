@@ -670,3 +670,63 @@ test('GitHub client maps 429 rate-limit and 500 server errors', async () => {
     )
   }
 })
+
+test('parseMdx explicitly rejects nested YAML mappings without silent flattening or data loss', () => {
+  const nestedMap = [
+    '---',
+    'title: "Valid"',
+    'meta:',
+    '  author: Rahmatillo',
+    '  featured: true',
+    '---',
+    '',
+    'Body',
+  ].join('\n')
+
+  assert.throws(
+    () => parseMdx(nestedMap),
+    (err) => err.status === 400 && err.code === 'INVALID_FRONTMATTER',
+  )
+
+  const nestedArrayMap = [
+    '---',
+    'title: "Valid"',
+    'items:',
+    '  - name: one',
+    '---',
+    '',
+    'Body',
+  ].join('\n')
+
+  assert.throws(
+    () => parseMdx(nestedArrayMap),
+    (err) => err.status === 400 && err.code === 'INVALID_FRONTMATTER',
+  )
+})
+
+test('parseMdx preserves escaped quotes, comments, block arrays, inline arrays, and exact MDX body', () => {
+  const raw = [
+    '---',
+    '# leading comment',
+    'title: "Quoted \\"inner\\" title"',
+    "subtitle: 'It''s fine'",
+    'tags: ["alpha", "beta"]',
+    'authors:',
+    '  - enscribe',
+    '  - rahmatillo',
+    'date: "2026-03-01"',
+    'lang: "uz"',
+    '---',
+    '',
+    '# Heading',
+    '',
+    '<Callout variant="note">Keep exact MDX</Callout>',
+  ].join('\n')
+
+  const parsed = parseMdx(raw)
+  assert.equal(parsed.frontmatter.title, 'Quoted "inner" title')
+  assert.equal(parsed.frontmatter.subtitle, "It's fine")
+  assert.deepEqual(parsed.frontmatter.tags, ['alpha', 'beta'])
+  assert.deepEqual(parsed.frontmatter.authors, ['enscribe', 'rahmatillo'])
+  assert.equal(parsed.body, '\n# Heading\n\n<Callout variant="note">Keep exact MDX</Callout>')
+})
