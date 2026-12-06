@@ -14,6 +14,7 @@ import {
   submitLogout,
 } from '../../lib/admin/auth-state.js'
 import AdminShell from './AdminShell.jsx'
+import DashboardView from './DashboardView.jsx'
 import LoginView from './LoginView.jsx'
 
 function syncBrowserUrl(targetUrl, { replace = true } = {}) {
@@ -137,6 +138,14 @@ export default function AdminApp({ api = adminApi, initialPath = '/admin' }) {
       onLogout={handleLogout}
       isLoggingOut={state.isLoggingOut}
       onSessionExpired={onSessionExpired}
-    />
+    >
+      {activeSection === 'dashboard' ? (
+        <DashboardView
+          api={api}
+          onNavigate={handleNavigate}
+          onSessionExpired={onSessionExpired}
+        />
+      ) : null}
+    </AdminShell>
   )
 }
