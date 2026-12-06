@@ -1,0 +1,121 @@
+@import './global.css';
+
+/* Isolated Mahmudjonov formati CMS design tokens — scoped strictly to .admin-root */
+.admin-root {
+  --admin-bg: #0b0b0d;
+  --admin-surface: #121216;
+  --admin-surface-elevated: #18181d;
+  --admin-surface-hover: #1f1f26;
+  --admin-border: rgba(255, 255, 255, 0.08);
+  --admin-border-strong: rgba(255, 255, 255, 0.16);
+  --admin-text: #f2f1ed;
+  --admin-text-muted: #9a9891;
+  --admin-text-subtle: #6e6c66;
+  --admin-gold: #c8a96e;
+  --admin-gold-hover: #d8ba80;
+  --admin-gold-soft: rgba(200, 169, 110, 0.14);
+  --admin-gold-border: rgba(200, 169, 110, 0.32);
+  --admin-success: #6fc48a;
+  --admin-success-soft: rgba(111, 196, 138, 0.12);
+  --admin-danger: #e26d77;
+  --admin-danger-soft: rgba(226, 109, 117, 0.12);
+  --admin-radius: 0.625rem;
+
+  color-scheme: dark;
+  min-height: 100vh;
+  background-color: var(--admin-bg);
+  color: var(--admin-text);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+.admin-surface {
+  background-color: var(--admin-surface);
+  border: 1px solid var(--admin-border);
+  border-radius: var(--admin-radius);
+}
+
+.admin-surface-elevated {
+  background-color: var(--admin-surface-elevated);
+  border: 1px solid var(--admin-border);
+  border-radius: var(--admin-radius);
+}
+
+.admin-input {
+  width: 100%;
+  background-color: var(--admin-bg);
+  color: var(--admin-text);
+  border: 1px solid var(--admin-border);
+  border-radius: 0.5rem;
+  padding: 0.5625rem 0.75rem;
+  font-size: 0.875rem;
+  transition: border-color 150ms ease, box-shadow 150ms ease;
+}
+
+.admin-input::placeholder {
+  color: var(--admin-text-subtle);
+}
+
+.admin-input:focus {
+  outline: none;
+  border-color: var(--admin-gold-border);
+  box-shadow: 0 0 0 2px var(--admin-gold-soft);
+}
+
+.admin-btn-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  background-color: var(--admin-gold);
+  color: #0b0b0d;
+  font-weight: 500;
+  font-size: 0.875rem;
+  padding: 0.5rem 0.9375rem;
+  border-radius: 0.5rem;
+  transition: background-color 150ms ease, opacity 150ms ease;
+}
+
+.admin-btn-primary:hover:not(:disabled) {
+  background-color: var(--admin-gold-hover);
+}
+
+.admin-btn-primary:focus-visible,
+.admin-btn-secondary:focus-visible {
+  outline: 2px solid var(--admin-gold);
+  outline-offset: 2px;
+}
+
+.admin-btn-primary:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.admin-btn-secondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  background-color: var(--admin-surface-elevated);
+  color: var(--admin-text);
+  border: 1px solid var(--admin-border);
+  font-weight: 500;
+  font-size: 0.875rem;
+  padding: 0.5rem 0.875rem;
+  border-radius: 0.5rem;
+  transition: background-color 150ms ease, border-color 150ms ease;
+}
+
+.admin-btn-secondary:hover:not(:disabled) {
+  background-color: var(--admin-surface-hover);
+  border-color: var(--admin-border-strong);
+}
+
+.admin-btn-secondary:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.admin-mono {
+  font-family: var(--font-mono);
+}
