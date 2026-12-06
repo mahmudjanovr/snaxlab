@@ -131,10 +131,26 @@ export async function onRequestPost(context, { githubClient } = {}) {
     }
 
     const mdxContent = serializeMdx(frontmatter, body)
-    const result = await github.putFile(filePath, {
-      content: mdxContent,
-      message: `Create blog post: ${frontmatter.title}`,
-    })
+    let result
+    try {
+      result = await github.putFile(filePath, {
+        content: mdxContent,
+        message: `Create blog post: ${frontmatter.title}`,
+      })
+    } catch (error) {
+      if (
+        error instanceof HttpError &&
+        error.status === 422 &&
+        /(sha|already exists)/i.test(error.message)
+      ) {
+        const latestSha = await github.getFileSha(filePath).catch(() => null)
+        throw new HttpError(409, 'POST_ALREADY_EXISTS', `A post already exists at ${filePath}.`, {
+          path: filePath,
+          latestSha,
+        })
+      }
+      throw error
+    }
 
     return jsonResponse(201, {
       ok: true,

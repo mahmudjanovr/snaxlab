@@ -12,7 +12,9 @@ import {
 } from '../functions/api/admin/posts/[id].js'
 import { createGitHubClient } from '../functions/_lib/github.js'
 import { parseMdx, serializeMdx } from '../functions/_lib/posts.js'
+import { HttpError } from '../functions/_lib/response.js'
 import { SESSION_COOKIE_NAME, signSessionToken } from '../functions/_lib/security.js'
+import { filterVisibleRelatedPosts } from '../src/lib/bookshelf-filters.js'
 
 const TEST_ENV = {
   ADMIN_PASSWORD: 'correct-horse-battery-staple',
@@ -435,4 +437,236 @@ test('GitHub client putFile and deleteFile map 409/422 errors properly', async (
   assert.equal(parsed.frontmatter.title, 'Hello')
   assert.equal(parsed.frontmatter.draft, true)
   assert.equal(parsed.body.trim(), 'Body')
+})
+
+test('malformed percent-encoding in post ID returns 400 INVALID_POST_ID', async () => {
+  const { client } = createMockGitHub()
+  const headers = await authHeaders()
+
+  const res = await singlePostGet(
+    {
+      request: new Request('https://snaxlab.blog/api/admin/posts/%E0%A4%A', { headers }),
+      params: { id: '%E0%A4%A' },
+      env: TEST_ENV,
+    },
+    { githubClient: client },
+  )
+  assert.equal(res.status, 400)
+  assert.equal((await res.json()).error.code, 'INVALID_POST_ID')
+})
+
+test('filterVisibleRelatedPosts excludes both draft and archived posts', () => {
+  const posts = [
+    { id: 'published-post', data: { title: 'Published' } },
+    { id: 'draft-post', data: { title: 'Draft', draft: true } },
+    { id: 'archived-only', data: { title: 'Archived', archived: true } },
+    { id: 'archived-and-draft', data: { title: 'Archived Draft', draft: true, archived: true } },
+    null,
+  ]
+  const visible = filterVisibleRelatedPosts(posts)
+  assert.deepEqual(
+    visible.map((p) => p.id),
+    ['published-post'],
+  )
+})
+
+test('parseMdx handles multiline YAML scalars, quoted ---, and preserves unknown fields', () => {
+  const raw = [
+    '---',
+    'title: "Title with --- inside"',
+    'description: |',
+    '  First line',
+    '  Second line',
+    'summary: >',
+    '  Folded line one',
+    '  folded line two',
+    'customKey: "keep-me"',
+    'date: "2026-03-01"',
+    'lang: "uz"',
+    '---',
+    '',
+    'Body paragraph',
+  ].join('\n')
+
+  const parsed = parseMdx(raw)
+  assert.equal(parsed.frontmatter.title, 'Title with --- inside')
+  assert.equal(parsed.frontmatter.description, 'First line\nSecond line')
+  assert.equal(parsed.frontmatter.summary, 'Folded line one folded line two')
+  assert.equal(parsed.frontmatter.customKey, 'keep-me')
+  assert.equal(parsed.body.trim(), 'Body paragraph')
+})
+
+test('duplicate create 422 maps to 409 POST_ALREADY_EXISTS while unrelated 422 stays 422', async () => {
+  const headers = await authHeaders({ 'Content-Type': 'application/json' })
+
+  const raceClient = {
+    getFileSha: async (p) => (p === 'src/content/blog/race-uz.mdx' ? null : 'existing-sha'),
+    putFile: async () => {
+      throw new HttpError(422, 'GITHUB_VALIDATION_ERROR', 'Invalid request. "sha" wasn\'t supplied.')
+    },
+  }
+  const raceRes = await createPostPost(
+    {
+      request: new Request('https://snaxlab.blog/api/admin/posts', {
+        method: 'POST',
+        headers,
+        body: JSON.stringify({ title: 'Race', slug: 'race', body: 'Hello' }),
+      }),
+      env: TEST_ENV,
+    },
+    { githubClient: raceClient },
+  )
+  assert.equal(raceRes.status, 409)
+  assert.equal((await raceRes.json()).error.code, 'POST_ALREADY_EXISTS')
+
+  const other422Client = {
+    getFileSha: async () => null,
+    putFile: async () => {
+      throw new HttpError(422, 'GITHUB_VALIDATION_ERROR', 'Branch protection failed.')
+    },
+  }
+  const otherRes = await createPostPost(
+    {
+      request: new Request('https://snaxlab.blog/api/admin/posts', {
+        method: 'POST',
+        headers,
+        body: JSON.stringify({ title: 'Other', slug: 'other', body: 'Hello' }),
+      }),
+      env: TEST_ENV,
+    },
+    { githubClient: other422Client },
+  )
+  assert.equal(otherRes.status, 422)
+  assert.equal((await otherRes.json()).error.code, 'GITHUB_VALIDATION_ERROR')
+})
+
+test('empty and oversized POST/PUT bodies return 400 and 413', async () => {
+  const { client, files } = createMockGitHub({
+    'src/content/blog/edit-uz.mdx': '---\ntitle: "Edit"\ndescription: ""\ndate: "2026-01-01"\nlang: "uz"\ncustomField: "preserved"\n---\n\nInitial\n',
+  })
+  const headers = await authHeaders({ 'Content-Type': 'application/json' })
+  const sha = files.get('src/content/blog/edit-uz.mdx').sha
+
+  for (const [fn, params] of [
+    [createPostPost, undefined],
+    [singlePostPut, { id: 'edit-uz.mdx' }],
+  ]) {
+    const emptyRes = await fn(
+      {
+        request: new Request('https://snaxlab.blog/api/admin/posts/edit-uz.mdx', {
+          method: fn === createPostPost ? 'POST' : 'PUT',
+          headers,
+          body: '',
+        }),
+        params,
+        env: TEST_ENV,
+      },
+      { githubClient: client },
+    )
+    assert.equal(emptyRes.status, 400)
+    assert.equal((await emptyRes.json()).error.code, 'INVALID_JSON')
+
+    const bigRes = await fn(
+      {
+        request: new Request('https://snaxlab.blog/api/admin/posts/edit-uz.mdx', {
+          method: fn === createPostPost ? 'POST' : 'PUT',
+          headers,
+          body: JSON.stringify({ title: 'Big', slug: 'big', sha, body: 'a'.repeat(270_000) }),
+        }),
+        params,
+        env: TEST_ENV,
+      },
+      { githubClient: client },
+    )
+    assert.equal(bigRes.status, 413)
+    assert.equal((await bigRes.json()).error.code, 'PAYLOAD_TOO_LARGE')
+  }
+
+  // Also verify existing post update preserves unknown frontmatter fields
+  const updateRes = await singlePostPut(
+    {
+      request: new Request('https://snaxlab.blog/api/admin/posts/edit-uz.mdx', {
+        method: 'PUT',
+        headers,
+        body: JSON.stringify({ sha, title: 'Updated Title', body: 'Updated body' }),
+      }),
+      params: { id: 'edit-uz.mdx' },
+      env: TEST_ENV,
+    },
+    { githubClient: client },
+  )
+  assert.equal(updateRes.status, 200)
+  const updated = await updateRes.json()
+  assert.equal(updated.post.frontmatter.title, 'Updated Title')
+  assert.equal(updated.post.frontmatter.customField, 'preserved')
+})
+
+test('backup failure aborts delete, and delete failure leaves backup intact', async () => {
+  const headers = await authHeaders({ 'Content-Type': 'application/json' })
+
+  let deleteCalled = false
+  const backupFailClient = {
+    getFile: async () => ({ path: 'src/content/blog/a.mdx', sha: 's1', content: 'content' }),
+    putFile: async () => {
+      throw new HttpError(502, 'GITHUB_API_ERROR', 'Backup failed')
+    },
+    deleteFile: async () => {
+      deleteCalled = true
+      return {}
+    },
+  }
+  const failRes = await singlePostDelete(
+    {
+      request: new Request('https://snaxlab.blog/api/admin/posts/a.mdx', {
+        method: 'DELETE',
+        headers,
+        body: JSON.stringify({ confirm: true, sha: 's1' }),
+      }),
+      params: { id: 'a.mdx' },
+      env: TEST_ENV,
+    },
+    { githubClient: backupFailClient },
+  )
+  assert.equal(failRes.status, 502)
+  assert.equal(deleteCalled, false)
+
+  const { client: mockGh, files } = createMockGitHub({
+    'src/content/blog/b.mdx': '---\ntitle: "B"\ndate: "2026-01-01"\nlang: "uz"\n---\n\nBody\n',
+  })
+  const origSha = files.get('src/content/blog/b.mdx').sha
+  const deleteFailClient = {
+    ...mockGh,
+    deleteFile: async () => {
+      throw new HttpError(502, 'GITHUB_API_ERROR', 'Delete failed')
+    },
+  }
+  const delFailRes = await singlePostDelete(
+    {
+      request: new Request('https://snaxlab.blog/api/admin/posts/b.mdx', {
+        method: 'DELETE',
+        headers,
+        body: JSON.stringify({ confirm: true, sha: origSha }),
+      }),
+      params: { id: 'b.mdx' },
+      env: TEST_ENV,
+    },
+    { githubClient: deleteFailClient },
+  )
+  assert.equal(delFailRes.status, 502)
+  assert.equal(files.has('src/content/blog/b.mdx'), true)
+  const backupKeys = Array.from(files.keys()).filter((k) => k.startsWith('.cms-trash/blog/'))
+  assert.equal(backupKeys.length, 1)
+})
+
+test('GitHub client maps 429 rate-limit and 500 server errors', async () => {
+  for (const status of [429, 500]) {
+    const client = createGitHubClient(TEST_ENV, {
+      fetchImpl: async () =>
+        new Response(JSON.stringify({ message: `GitHub ${status}` }), { status }),
+    })
+    await assert.rejects(
+      () => client.getFile('src/content/blog/a.mdx'),
+      (err) => err.status === 502 && err.code === 'GITHUB_API_ERROR',
+    )
+  }
 })

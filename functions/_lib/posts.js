@@ -49,20 +49,93 @@ function parseScalar(raw) {
   return value
 }
 
+function splitFrontmatter(rawText) {
+  const source = String(rawText ?? '').replace(/\r\n/g, '\n')
+  if (!source.startsWith('---\n')) {
+    return null
+  }
+
+  const lines = source.split('\n')
+  let inSingle = false
+  let inDouble = false
+  let blockIndent = null
+
+  for (let i = 1; i < lines.length; i += 1) {
+    const line = lines[i]
+
+    if (blockIndent !== null) {
+      if (line.trim() === '' || /^\s+/.test(line)) {
+        continue
+      }
+      blockIndent = null
+    }
+
+    if (!inSingle && !inDouble && line.trim() === '---') {
+      return {
+        yamlBlock: lines.slice(1, i).join('\n'),
+        body: lines.slice(i + 1).join('\n'),
+      }
+    }
+
+    for (let j = 0; j < line.length; j += 1) {
+      const ch = line[j]
+      if (ch === '\\' && inDouble) {
+        j += 1
+        continue
+      }
+      if (ch === "'" && !inDouble) {
+        inSingle = !inSingle
+      } else if (ch === '"' && !inSingle) {
+        inDouble = !inDouble
+      }
+    }
+
+    if (!inSingle && !inDouble && /^[A-Za-z0-9_-]+\s*:\s*[|>][+-]?\s*$/.test(line)) {
+      blockIndent = 0
+    }
+  }
+
+  return null
+}
+
 export function parseMdx(rawText) {
   const source = String(rawText ?? '').replace(/\r\n/g, '\n')
-  const match = source.match(/^---\n([\s\S]*?)\n---\n?([\s\S]*)$/)
-  if (!match) {
+  const split = splitFrontmatter(source)
+  if (!split) {
     return { frontmatter: {}, body: source }
   }
 
-  const yamlBlock = match[1]
-  const body = match[2] || ''
+  const { yamlBlock, body } = split
   const frontmatter = {}
   const lines = yamlBlock.split('\n')
 
   let currentArrayKey = null
+  let blockScalar = null
+
+  const flushBlockScalar = () => {
+    if (!blockScalar) return
+    const { key, style, lines: scalarLines } = blockScalar
+    const nonEmptyIndents = scalarLines
+      .filter((l) => l.trim().length > 0)
+      .map((l) => l.match(/^(\s*)/)[1].length)
+    const minIndent = nonEmptyIndents.length ? Math.min(...nonEmptyIndents) : 0
+    const stripped = scalarLines.map((l) => (l.length >= minIndent ? l.slice(minIndent) : ''))
+    frontmatter[key] =
+      style === '>'
+        ? stripped.join(' ').replace(/\s+/g, ' ').trim()
+        : stripped.join('\n').trimEnd()
+    blockScalar = null
+  }
+
   for (const line of lines) {
+    if (blockScalar) {
+      if (line.trim() === '' || /^\s+/.test(line)) {
+        blockScalar.lines.push(line)
+        continue
+      }
+      flushBlockScalar()
+    }
+
     const trimmed = line.trim()
     if (!trimmed || trimmed.startsWith('#')) continue
 
@@ -80,7 +153,12 @@ export function parseMdx(rawText) {
 
     const key = kvMatch[1]
     const rawVal = kvMatch[2]
-    if (rawVal.trim() === '') {
+    const trimmedVal = rawVal.trim()
+
+    if (trimmedVal === '|' || trimmedVal === '>' || trimmedVal === '|-' || trimmedVal === '>-') {
+      currentArrayKey = null
+      blockScalar = { key, style: trimmedVal[0], lines: [] }
+    } else if (trimmedVal === '') {
       frontmatter[key] = []
       currentArrayKey = key
     } else {
@@ -88,6 +166,8 @@ export function parseMdx(rawText) {
       frontmatter[key] = parseScalar(rawVal)
     }
   }
+
+  flushBlockScalar()
 
   return { frontmatter, body }
 }
@@ -162,7 +242,13 @@ export function validateNewSlug(rawSlug) {
 }
 
 export function validateExistingId(rawId) {
-  const id = decodeURIComponent(String(rawId ?? '').trim())
+  let id
+  try {
+    id = decodeURIComponent(String(rawId ?? '').trim())
+  } catch {
+    throw new HttpError(400, 'INVALID_POST_ID', 'Invalid post identifier.')
+  }
+
   if (
     !id ||
     id.includes('..') ||

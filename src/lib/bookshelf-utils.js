@@ -1,4 +1,5 @@
 import { getCollection, getEntries } from 'astro:content'
+import { filterVisibleRelatedPosts } from './bookshelf-filters.js'
 
 export async function getAllBooks() {
   const books = await getCollection('bookshelf')
@@ -32,5 +33,5 @@ export async function getRelatedPostsForBook(book) {
   const refs = book?.data?.relatedPosts
   if (!refs || refs.length === 0) return []
   const posts = await getEntries(refs)
-  return posts.filter((post) => post && !post.data?.draft)
+  return filterVisibleRelatedPosts(posts)
 }
