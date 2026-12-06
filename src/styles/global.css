@@ -100,28 +100,31 @@
 }
 @keyframes snax-slide {
   0%,
-  20%,
+  30%,
   100% {
     transform: translateY(0);
   }
-  33.33%,
-  53.33% {
-    transform: translateY(-36px);
-  }
-  66.66%,
-  86.66% {
-    transform: translateY(-72px);
+  42%,
+  78% {
+    transform: translateY(calc(-1 * var(--hero-h, 36px)));
   }
 }
 
 .animate-snax-slide {
   display: inline-block;
-  animation: snax-slide 6s infinite;
+  animation: snax-slide 6s ease-in-out infinite;
 }
 
 .animate-snax-slide li {
-  height: 36px;
-  line-height: 36px;
+  height: var(--hero-h, 36px);
+  line-height: var(--hero-h, 36px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-snax-slide {
+    animation: none;
+    transform: translateY(calc(-1 * var(--hero-h, 36px)));
+  }
 }
 
 custom-player {
