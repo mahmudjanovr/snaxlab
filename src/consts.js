@@ -1,5 +1,5 @@
 export const SITE = {
-  title: 'SnaxLab',
+  title: 'Mahmudjonov formati',
   description:
     'A personal blog and portfolio about software, music, books, math, art, and digital craft.',
   href: 'https://snaxlab.netlify.app',
