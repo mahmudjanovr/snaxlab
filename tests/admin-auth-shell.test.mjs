@@ -249,10 +249,11 @@ test('AdminApp renders accessible loading state on initial mount and uses synchr
   const testsDir = path.dirname(new URL(import.meta.url).pathname)
   const tempDir = await mkdtemp(path.join(testsDir, '.tmp-admin-app-'))
   try {
-    // Transpile LoginView, AdminShell, and DashboardView into tempDir too so AdminApp's relative .jsx imports resolve
+    // Transpile LoginView, AdminShell, DashboardView, and PostsView into tempDir too so AdminApp's relative .jsx imports resolve
     await importJsxComponent('../src/components/admin/LoginView.jsx', tempDir)
     await importJsxComponent('../src/components/admin/AdminShell.jsx', tempDir)
     await importJsxComponent('../src/components/admin/DashboardView.jsx', tempDir)
+    await importJsxComponent('../src/components/admin/PostsView.jsx', tempDir)
 
     const absPath = new URL('../src/components/admin/AdminApp.jsx', import.meta.url)
     const source = await readFile(absPath, 'utf8')
