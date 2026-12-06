@@ -69,6 +69,14 @@ export async function signSessionToken(
   secret,
   { ttlSeconds = DEFAULT_SESSION_TTL_SECONDS, nowSeconds = Math.floor(Date.now() / 1000) } = {},
 ) {
+  if (typeof secret !== 'string' || secret.trim().length < 32) {
+    throw new HttpError(
+      500,
+      'SERVER_MISCONFIGURED',
+      'SESSION_SECRET must be at least 32 characters long.',
+    )
+  }
+
   const randomBytes = new Uint8Array(16)
   crypto.getRandomValues(randomBytes)
 
@@ -95,6 +103,14 @@ export async function verifySessionToken(
   secret,
   { nowSeconds = Math.floor(Date.now() / 1000) } = {},
 ) {
+  if (typeof secret !== 'string' || secret.trim().length < 32) {
+    throw new HttpError(
+      500,
+      'SERVER_MISCONFIGURED',
+      'SESSION_SECRET must be at least 32 characters long.',
+    )
+  }
+
   if (typeof token !== 'string' || !token.includes('.')) {
     return { valid: false, reason: 'MALFORMED_TOKEN' }
   }

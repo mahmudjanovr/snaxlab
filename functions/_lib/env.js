@@ -16,8 +16,23 @@ export function requireEnv(env, keys) {
   }
 }
 
+export const MIN_SESSION_SECRET_LENGTH = 32
+
+export function validateSessionSecret(env) {
+  requireEnv(env, ['SESSION_SECRET'])
+
+  if (env.SESSION_SECRET.trim().length < MIN_SESSION_SECRET_LENGTH) {
+    throw new HttpError(
+      500,
+      'SERVER_MISCONFIGURED',
+      `SESSION_SECRET must be at least ${MIN_SESSION_SECRET_LENGTH} characters long.`,
+    )
+  }
+}
+
 export function getAuthEnv(env) {
-  requireEnv(env, ['ADMIN_PASSWORD', 'SESSION_SECRET'])
+  requireEnv(env, ['ADMIN_PASSWORD'])
+  validateSessionSecret(env)
 
   const allowedOrigins =
     typeof env.ALLOWED_ORIGINS === 'string' && env.ALLOWED_ORIGINS.trim()

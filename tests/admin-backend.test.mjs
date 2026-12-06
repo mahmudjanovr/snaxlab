@@ -331,3 +331,167 @@ test('functions/ contains zero Node-only APIs for Cloudflare Pages Workers compa
     assert.doesNotMatch(source, /\bprocess\.env\b/, `process.env found in ${filePath}`)
   }
 })
+
+test('SESSION_SECRET strength rejects missing, empty, and short (<32 char) secrets without leaking value', async () => {
+  for (const badSecret of [undefined, '', '   ', 'too-short-secret-31-chars-12345']) {
+    const env = {
+      ADMIN_PASSWORD: TEST_ENV.ADMIN_PASSWORD,
+      ...(badSecret !== undefined ? { SESSION_SECRET: badSecret } : {}),
+    }
+
+    const loginReq = makeRequest('https://snaxlab.blog/api/admin/auth/login', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Origin: 'https://snaxlab.blog',
+        'X-Requested-With': 'fetch',
+      },
+      body: JSON.stringify({ password: TEST_ENV.ADMIN_PASSWORD }),
+    })
+    const loginRes = await loginPost({ request: loginReq, env })
+    assert.equal(loginRes.status, 500)
+    const loginBody = await loginRes.json()
+    assert.equal(loginBody.error.code, 'SERVER_MISCONFIGURED')
+    if (badSecret && badSecret.trim()) {
+      assert.ok(!loginBody.error.message.includes(badSecret))
+    }
+
+    const sessionReq = makeRequest('https://snaxlab.blog/api/admin/auth/session', {
+      headers: { Cookie: `${SESSION_COOKIE_NAME}=anything.here` },
+    })
+    const sessionRes = await sessionGet({ request: sessionReq, env })
+    assert.equal(sessionRes.status, 500)
+    assert.equal((await sessionRes.json()).error.code, 'SERVER_MISCONFIGURED')
+  }
+
+  const exact32 = 'a'.repeat(32)
+  const { token } = await signSessionToken(exact32)
+  const verified = await verifySessionToken(token, exact32)
+  assert.equal(verified.valid, true)
+})
+
+test('cookie Secure flag is set on HTTPS and omitted on local HTTP', async () => {
+  const httpsReq = makeRequest('https://snaxlab.blog/api/admin/auth/login', {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      Origin: 'https://snaxlab.blog',
+      'X-Requested-With': 'fetch',
+    },
+    body: JSON.stringify({ password: TEST_ENV.ADMIN_PASSWORD }),
+  })
+  const httpsRes = await loginPost({ request: httpsReq, env: TEST_ENV })
+  assert.equal(httpsRes.status, 200)
+  assert.match(httpsRes.headers.get('Set-Cookie'), /; Secure/)
+
+  const httpReq = makeRequest('http://localhost:8788/api/admin/auth/login', {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      Origin: 'http://localhost:8788',
+      'X-Requested-With': 'fetch',
+    },
+    body: JSON.stringify({ password: TEST_ENV.ADMIN_PASSWORD }),
+  })
+  const httpRes = await loginPost({ request: httpReq, env: TEST_ENV })
+  assert.equal(httpRes.status, 200)
+  const httpCookie = httpRes.headers.get('Set-Cookie')
+  assert.match(httpCookie, /HttpOnly/)
+  assert.match(httpCookie, /SameSite=Strict/)
+  assert.doesNotMatch(httpCookie, /Secure/)
+})
+
+test('ALLOWED_ORIGINS allowlist permits configured secondary origin', async () => {
+  const envWithAllowlist = {
+    ...TEST_ENV,
+    ALLOWED_ORIGINS: 'https://snaxlab.pages.dev, https://preview.snaxlab.pages.dev',
+  }
+
+  const allowedReq = makeRequest('https://snaxlab.blog/api/admin/auth/login', {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      Origin: 'https://snaxlab.pages.dev',
+      'X-Requested-With': 'fetch',
+    },
+    body: JSON.stringify({ password: TEST_ENV.ADMIN_PASSWORD }),
+  })
+  const allowedRes = await loginPost({ request: allowedReq, env: envWithAllowlist })
+  assert.equal(allowedRes.status, 200)
+
+  const disallowedReq = makeRequest('https://snaxlab.blog/api/admin/auth/login', {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      Origin: 'https://other.pages.dev',
+      'X-Requested-With': 'fetch',
+    },
+    body: JSON.stringify({ password: TEST_ENV.ADMIN_PASSWORD }),
+  })
+  const disallowedRes = await loginPost({ request: disallowedReq, env: envWithAllowlist })
+  assert.equal(disallowedRes.status, 403)
+  assert.equal((await disallowedRes.json()).error.code, 'INVALID_ORIGIN')
+})
+
+test('oversized request returns 413 and non-object JSON payloads return 400', async () => {
+  const oversizedBody = JSON.stringify({ password: 'x'.repeat(9000) })
+  const oversizedReq = makeRequest('https://snaxlab.blog/api/admin/auth/login', {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      Origin: 'https://snaxlab.blog',
+      'X-Requested-With': 'fetch',
+    },
+    body: oversizedBody,
+  })
+  const oversizedRes = await loginPost({ request: oversizedReq, env: TEST_ENV })
+  assert.equal(oversizedRes.status, 413)
+  assert.equal((await oversizedRes.json()).error.code, 'PAYLOAD_TOO_LARGE')
+
+  for (const nonObjectBody of ['[]', '["pw"]', '"string"', '123', 'null']) {
+    const req = makeRequest('https://snaxlab.blog/api/admin/auth/login', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Origin: 'https://snaxlab.blog',
+        'X-Requested-With': 'fetch',
+      },
+      body: nonObjectBody,
+    })
+    const res = await loginPost({ request: req, env: TEST_ENV })
+    assert.equal(res.status, 400)
+    assert.equal((await res.json()).error.code, 'INVALID_JSON')
+  }
+})
+
+test('GitHub client listDirectory and 401/403/422 error mappings', async () => {
+  const listClient = createGitHubClient(TEST_ENV, {
+    fetchImpl: async () =>
+      new Response(
+        JSON.stringify([
+          { name: 'post-a.mdx', path: 'src/content/blog/post-a.mdx', sha: 's1', type: 'file', size: 100 },
+          { name: 'sub', path: 'src/content/blog/sub', sha: 's2', type: 'dir', size: 0 },
+        ]),
+        { status: 200, headers: { 'Content-Type': 'application/json' } },
+      ),
+  })
+  const entries = await listClient.listDirectory('src/content/blog')
+  assert.equal(entries.length, 2)
+  assert.equal(entries[0].name, 'post-a.mdx')
+  assert.equal(entries[1].type, 'dir')
+
+  for (const [status, expectedCode] of [
+    [401, 'GITHUB_AUTH_ERROR'],
+    [403, 'GITHUB_AUTH_ERROR'],
+    [422, 'GITHUB_VALIDATION_ERROR'],
+  ]) {
+    const errClient = createGitHubClient(TEST_ENV, {
+      fetchImpl: async () =>
+        new Response(JSON.stringify({ message: `Err ${status}` }), { status }),
+    })
+    await assert.rejects(
+      () => errClient.getFile('src/content/blog/post-a.mdx'),
+      (err) => err.code === expectedCode,
+    )
+  }
+})

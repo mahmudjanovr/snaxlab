@@ -1,4 +1,4 @@
-import { requireEnv } from './env.js'
+import { validateSessionSecret } from './env.js'
 import { HttpError } from './response.js'
 import {
   SESSION_COOKIE_NAME,
@@ -19,7 +19,7 @@ export async function requireAdmin(
   } = {},
 ) {
   const { request, env } = context
-  requireEnv(env, ['SESSION_SECRET'])
+  validateSessionSecret(env)
 
   if (STATE_CHANGING_METHODS.has(request.method.toUpperCase())) {
     if (checkOrigin) {
