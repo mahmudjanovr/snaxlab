@@ -29,6 +29,11 @@ function createStore() {
 }
 
 async function importMediaComponents(tempDir) {
+  await writeFile(
+    path.join(tempDir, 'PostEditorView.mjs'),
+    'export default function PostEditorView() { return null }\n',
+    'utf8',
+  )
   const postsPath = new URL('../src/components/admin/PostsView.jsx', import.meta.url)
   const postsSrc = await readFile(postsPath, 'utf8')
   const postsTranspiled = ts.transpileModule(postsSrc, {
@@ -40,7 +45,10 @@ async function importMediaComponents(tempDir) {
     postsOut,
     postsTranspiled.outputText.replace(
       /from\s+['"](\.[^'"]+)['"]/g,
-      (_, rel) => `from '${new URL(rel, postsPath).href}'`,
+      (_, rel) =>
+        rel === './PostEditorView.jsx'
+          ? `from './PostEditorView.mjs'`
+          : `from '${new URL(rel, postsPath).href}'`,
     ),
     'utf8',
   )

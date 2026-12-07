@@ -29,7 +29,7 @@ function createStore() {
   return { getState: () => state, dispatch }
 }
 
-async function importJsxComponent(relativePath, tempDir) {
+async function importJsxComponent(relativePath, tempDir, { skipImport = false } = {}) {
   const absPath = new URL(relativePath, import.meta.url)
   const source = await readFile(absPath, 'utf8')
   const transpiled = ts.transpileModule(source, {
@@ -55,6 +55,7 @@ async function importJsxComponent(relativePath, tempDir) {
 
   const outFile = path.join(tempDir, `${path.basename(absPath.pathname, '.jsx')}.mjs`)
   await writeFile(outFile, rewritten, 'utf8')
+  if (skipImport) return null
   return import(pathToFileURL(outFile).href)
 }
 
@@ -249,12 +250,14 @@ test('AdminApp renders accessible loading state on initial mount and uses synchr
   const testsDir = path.dirname(new URL(import.meta.url).pathname)
   const tempDir = await mkdtemp(path.join(testsDir, '.tmp-admin-app-'))
   try {
-    // Transpile LoginView, AdminShell, DashboardView, PostsView, and MediaView into tempDir too so AdminApp's relative .jsx imports resolve
-    await importJsxComponent('../src/components/admin/LoginView.jsx', tempDir)
-    await importJsxComponent('../src/components/admin/AdminShell.jsx', tempDir)
-    await importJsxComponent('../src/components/admin/DashboardView.jsx', tempDir)
-    await importJsxComponent('../src/components/admin/PostsView.jsx', tempDir)
-    await importJsxComponent('../src/components/admin/MediaView.jsx', tempDir)
+    // Transpile LoginView, AdminShell, DashboardView, PostsView, PostEditorView, MediaPickerModal, and MediaView into tempDir too so AdminApp's relative .jsx imports resolve
+    await importJsxComponent('../src/components/admin/LoginView.jsx', tempDir, { skipImport: true })
+    await importJsxComponent('../src/components/admin/AdminShell.jsx', tempDir, { skipImport: true })
+    await importJsxComponent('../src/components/admin/DashboardView.jsx', tempDir, { skipImport: true })
+    await importJsxComponent('../src/components/admin/MediaPickerModal.jsx', tempDir, { skipImport: true })
+    await importJsxComponent('../src/components/admin/PostEditorView.jsx', tempDir, { skipImport: true })
+    await importJsxComponent('../src/components/admin/PostsView.jsx', tempDir, { skipImport: true })
+    await importJsxComponent('../src/components/admin/MediaView.jsx', tempDir, { skipImport: true })
 
     const absPath = new URL('../src/components/admin/AdminApp.jsx', import.meta.url)
     const source = await readFile(absPath, 'utf8')

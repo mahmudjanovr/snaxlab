@@ -7,6 +7,7 @@ import {
   ChevronRight,
   FileText,
   Loader2,
+  Pencil,
   Plus,
   RefreshCw,
   RotateCcw,
@@ -25,6 +26,7 @@ import {
   postsReducer,
   runPostLifecycleAction,
 } from '../../lib/admin/posts-state.js'
+import PostEditorView from './PostEditorView.jsx'
 
 const STATUS_LABELS = {
   published: 'Published',
@@ -38,11 +40,24 @@ const STATUS_BADGE_CLASS = {
   archived: 'admin-badge admin-badge-archived',
 }
 
-function PostActions({ post, busyAction, onLifecycleAction, onRequestDelete }) {
+function PostActions({ post, busyAction, onEditPost, onLifecycleAction, onRequestDelete }) {
   const isBusy = Boolean(busyAction)
 
   return (
     <div className="flex flex-wrap items-center gap-2">
+      {onEditPost ? (
+        <button
+          type="button"
+          onClick={() => onEditPost(post)}
+          disabled={isBusy}
+          aria-label={`Edit ${post.title}`}
+          className="admin-btn-secondary px-2.5 py-1.5 text-xs"
+        >
+          <Pencil className="h-3.5 w-3.5 text-[var(--admin-gold)]" aria-hidden="true" />
+          <span>Edit</span>
+        </button>
+      ) : null}
+
       {post.status === 'draft' ? (
         <button
           type="button"
@@ -316,6 +331,7 @@ export function PostsContent({
   onPageChange,
   onRefresh,
   onResetFilters,
+  onEditPost,
   onLifecycleAction,
   onRequestDelete,
   onConfirmDelete,
@@ -658,6 +674,7 @@ export function PostsContent({
                           <PostActions
                             post={post}
                             busyAction={busyAction}
+                            onEditPost={onEditPost}
                             onLifecycleAction={onLifecycleAction}
                             onRequestDelete={onRequestDelete}
                           />
@@ -706,6 +723,7 @@ export function PostsContent({
                     <PostActions
                       post={post}
                       busyAction={busyAction}
+                      onEditPost={onEditPost}
                       onLifecycleAction={onLifecycleAction}
                       onRequestDelete={onRequestDelete}
                     />
@@ -765,6 +783,7 @@ export function PostsContent({
 export default function PostsView({ api = adminApi, onSessionExpired }) {
   const [state, dispatch] = useReducer(postsReducer, undefined, createInitialPostsState)
   const [searchInput, setSearchInput] = useState('')
+  const [editingPostId, setEditingPostId] = useState(null)
 
   const mountedRef = useRef(true)
   const requestIdRef = useRef(0)
@@ -915,6 +934,18 @@ export default function PostsView({ api = adminApi, onSessionExpired }) {
     }
   }, [api, executeLoad, state.deleteTarget, onSessionExpired])
 
+  if (editingPostId) {
+    return (
+      <PostEditorView
+        postId={editingPostId}
+        api={api}
+        onBack={() => setEditingPostId(null)}
+        onSaved={() => executeLoad(queryRef.current)}
+        onSessionExpired={onSessionExpired}
+      />
+    )
+  }
+
   return (
     <PostsContent
       state={state}
@@ -927,6 +958,7 @@ export default function PostsView({ api = adminApi, onSessionExpired }) {
       onPageChange={handlePageChange}
       onRefresh={handleRefresh}
       onResetFilters={handleResetFilters}
+      onEditPost={(post) => setEditingPostId(post.id)}
       onLifecycleAction={handleLifecycleAction}
       onRequestDelete={handleRequestDelete}
       onConfirmDelete={handleConfirmDelete}

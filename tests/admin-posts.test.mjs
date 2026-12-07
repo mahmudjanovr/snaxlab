@@ -28,6 +28,9 @@ function createStore() {
 }
 
 async function importPostsView(tempDir) {
+  const editorStub = path.join(tempDir, 'PostEditorView.mjs')
+  await writeFile(editorStub, 'export default function PostEditorView() { return null }\n', 'utf8')
+
   const absPath = new URL('../src/components/admin/PostsView.jsx', import.meta.url)
   const source = await readFile(absPath, 'utf8')
   const transpiled = ts.transpileModule(source, {
@@ -40,7 +43,10 @@ async function importPostsView(tempDir) {
   })
   const rewritten = transpiled.outputText.replace(
     /from\s+['"](\.[^'"]+)['"]/g,
-    (full, relSpecifier) => `from '${new URL(relSpecifier, absPath).href}'`,
+    (full, relSpecifier) =>
+      relSpecifier === './PostEditorView.jsx'
+        ? `from './PostEditorView.mjs'`
+        : `from '${new URL(relSpecifier, absPath).href}'`,
   )
   const outFile = path.join(tempDir, 'PostsView.mjs')
   await writeFile(outFile, rewritten, 'utf8')
