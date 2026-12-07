@@ -730,3 +730,130 @@ test('parseMdx preserves escaped quotes, comments, block arrays, inline arrays, 
   assert.deepEqual(parsed.frontmatter.authors, ['enscribe', 'rahmatillo'])
   assert.equal(parsed.body, '\n# Heading\n\n<Callout variant="note">Keep exact MDX</Callout>')
 })
+
+test('Phase 2G.2: publishing an archived post returns 409 POST_ARCHIVED with zero GitHub writes while restore->publish, draft publish, and SHA conflicts remain intact', async () => {
+  const { client, files } = createMockGitHub({
+    'src/content/blog/archived-uz.mdx':
+      '---\ntitle: "Archived Post"\ndescription: "Stored"\ndate: "2026-03-01"\nlang: "uz"\ndraft: true\narchived: true\n---\n\nArchived body\n',
+    'src/content/blog/draft-uz.mdx':
+      '---\ntitle: "Normal Draft"\ndescription: "Ready"\ndate: "2026-03-02"\nlang: "uz"\ndraft: true\n---\n\nDraft body\n',
+  })
+
+  let putFileCalls = 0
+  const origPutFile = client.putFile.bind(client)
+  client.putFile = async (...args) => {
+    putFileCalls += 1
+    return origPutFile(...args)
+  }
+
+  const headers = await authHeaders({ 'Content-Type': 'application/json' })
+  const archivedSha = files.get('src/content/blog/archived-uz.mdx').sha
+
+  // 1. Direct publish of archived post returns 409 POST_ARCHIVED and performs zero GitHub writes
+  const blockedRes = await singlePostPut(
+    {
+      request: new Request('https://snaxlab.blog/api/admin/posts/archived-uz.mdx', {
+        method: 'PUT',
+        headers,
+        body: JSON.stringify({ sha: archivedSha, action: 'publish' }),
+      }),
+      params: { id: 'archived-uz.mdx' },
+      env: TEST_ENV,
+    },
+    { githubClient: client },
+  )
+  assert.equal(blockedRes.status, 409)
+  const blockedData = await blockedRes.json()
+  assert.equal(blockedData.ok, false)
+  assert.equal(blockedData.error.code, 'POST_ARCHIVED')
+  assert.equal(putFileCalls, 0)
+
+  // Attempting to bypass by sending archived: false alongside action: publish is also blocked
+  const bypassRes = await singlePostPut(
+    {
+      request: new Request('https://snaxlab.blog/api/admin/posts/archived-uz.mdx', {
+        method: 'PUT',
+        headers,
+        body: JSON.stringify({ sha: archivedSha, action: 'publish', archived: false }),
+      }),
+      params: { id: 'archived-uz.mdx' },
+      env: TEST_ENV,
+    },
+    { githubClient: client },
+  )
+  assert.equal(bypassRes.status, 409)
+  assert.equal((await bypassRes.json()).error.code, 'POST_ARCHIVED')
+  assert.equal(putFileCalls, 0)
+
+  // 2. SHA conflict check still runs before archived check and returns 409 GITHUB_CONFLICT
+  const conflictRes = await singlePostPut(
+    {
+      request: new Request('https://snaxlab.blog/api/admin/posts/archived-uz.mdx', {
+        method: 'PUT',
+        headers,
+        body: JSON.stringify({ sha: 'stale-sha-999', action: 'publish' }),
+      }),
+      params: { id: 'archived-uz.mdx' },
+      env: TEST_ENV,
+    },
+    { githubClient: client },
+  )
+  assert.equal(conflictRes.status, 409)
+  const conflictData = await conflictRes.json()
+  assert.equal(conflictData.error.code, 'GITHUB_CONFLICT')
+  assert.equal(conflictData.error.details.latestSha, archivedSha)
+  assert.equal(putFileCalls, 0)
+
+  // 3. Restore archived post to draft succeeds
+  const restoreRes = await singlePostPut(
+    {
+      request: new Request('https://snaxlab.blog/api/admin/posts/archived-uz.mdx', {
+        method: 'PUT',
+        headers,
+        body: JSON.stringify({ sha: archivedSha, action: 'restore' }),
+      }),
+      params: { id: 'archived-uz.mdx' },
+      env: TEST_ENV,
+    },
+    { githubClient: client },
+  )
+  assert.equal(restoreRes.status, 200)
+  const restored = await restoreRes.json()
+  assert.equal(restored.post.status, 'draft')
+  assert.equal(putFileCalls, 1)
+
+  // 4. Restored draft can subsequently be published
+  const pubAfterRestoreRes = await singlePostPut(
+    {
+      request: new Request('https://snaxlab.blog/api/admin/posts/archived-uz.mdx', {
+        method: 'PUT',
+        headers,
+        body: JSON.stringify({ sha: restored.post.sha, action: 'publish' }),
+      }),
+      params: { id: 'archived-uz.mdx' },
+      env: TEST_ENV,
+    },
+    { githubClient: client },
+  )
+  assert.equal(pubAfterRestoreRes.status, 200)
+  assert.equal((await pubAfterRestoreRes.json()).post.status, 'published')
+  assert.equal(putFileCalls, 2)
+
+  // 5. Normal draft publishing continues working
+  const draftSha = files.get('src/content/blog/draft-uz.mdx').sha
+  const pubDraftRes = await singlePostPut(
+    {
+      request: new Request('https://snaxlab.blog/api/admin/posts/draft-uz.mdx', {
+        method: 'PUT',
+        headers,
+        body: JSON.stringify({ sha: draftSha, action: 'publish' }),
+      }),
+      params: { id: 'draft-uz.mdx' },
+      env: TEST_ENV,
+    },
+    { githubClient: client },
+  )
+  assert.equal(pubDraftRes.status, 200)
+  assert.equal((await pubDraftRes.json()).post.status, 'published')
+  assert.equal(putFileCalls, 3)
+})

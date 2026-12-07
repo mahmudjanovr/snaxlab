@@ -18,8 +18,9 @@ import { pluginCollapsibleSections } from '@expressive-code/plugin-collapsible-s
 import { pluginLineNumbers } from '@expressive-code/plugin-line-numbers'
 
 import tailwindcss from '@tailwindcss/vite'
+import { resolveSiteUrl } from './src/lib/site-url.js'
 
-const site = process.env.SITE_URL || process.env.URL || 'https://snaxlab.netlify.app'
+const site = resolveSiteUrl(process.env)
 
 export default defineConfig({
   site,

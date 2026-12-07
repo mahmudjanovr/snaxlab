@@ -2,7 +2,7 @@ export const SITE = {
   title: 'Mahmudjonov formati',
   description:
     'A personal blog and portfolio about software, music, books, math, art, and digital craft.',
-  href: 'https://snaxlab.netlify.app',
+  href: 'https://snaxlab.blog',
   author: 'Rakhmatullo Makhmudjonov',
   locale: 'uz',
   featuredPostCount: 2,

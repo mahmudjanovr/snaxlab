@@ -89,6 +89,18 @@ export async function onRequestPut(context, { githubClient } = {}) {
 
     const existing = parseMdx(currentFile.content)
 
+    if (action === 'publish' && existing.frontmatter?.archived === true) {
+      throw new HttpError(
+        409,
+        'POST_ARCHIVED',
+        'Archived posts cannot be published directly. Restore the post to draft first.',
+        {
+          path: filePath,
+          status: 'archived',
+        },
+      )
+    }
+
     let nextFrontmatter
     let nextBody
 
