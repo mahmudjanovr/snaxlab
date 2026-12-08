@@ -1,4 +1,6 @@
 import assert from 'node:assert/strict'
+import { readdirSync } from 'node:fs'
+import path from 'node:path'
 import test from 'node:test'
 
 import {
@@ -23,7 +25,7 @@ import {
 } from '../functions/_lib/r2.js'
 import { HttpError } from '../functions/_lib/response.js'
 import { SESSION_COOKIE_NAME, signSessionToken } from '../functions/_lib/security.js'
-import { onRequestDelete as mediaDelete } from '../functions/api/admin/media/[...key].js'
+import { onRequestDelete as mediaDelete } from '../functions/api/admin/media/[[key]].js'
 import {
   onRequestGet as mediaListGet,
   onRequestPost as mediaUploadPost,
@@ -569,7 +571,7 @@ test('POST /api/admin/media uploads all 5 valid formats and rejects invalid/spoo
   )
 })
 
-test('DELETE /api/admin/media/[...key] validates keys, checks references, fails closed, and deletes safely', async () => {
+test('DELETE /api/admin/media/[[key]] validates keys, checks references, fails closed, and deletes safely', async () => {
   const bucket = createMockR2Bucket()
   const env = { ...MEDIA_ENV_BASE, MEDIA_BUCKET: bucket }
   const headers = await mediaAuthHeaders({ 'Content-Type': 'application/json' })
@@ -822,4 +824,51 @@ test('DELETE blocks when referenced in nested blog subpost or bookshelf, and abo
   assert.equal(deepRes.status, 502)
   assert.equal((await deepRes.json()).error.code, 'REFERENCE_SCAN_INCOMPLETE')
   assert.ok(await bucket.head(key))
+})
+
+test('Cloudflare Pages Functions routes use valid [name]/[[name]] parameters and DELETE handles empty catch-all params', async () => {
+  const functionsRoot = path.resolve(path.dirname(new URL(import.meta.url).pathname), '../functions')
+  const routeSegments = []
+
+  const walk = (dir) => {
+    for (const entry of readdirSync(dir, { withFileTypes: true })) {
+      if (entry.name === '_lib') continue
+      const fullPath = path.join(dir, entry.name)
+      const base = entry.isFile() ? entry.name.replace(/\.[^.]+$/, '') : entry.name
+      routeSegments.push({ relPath: path.relative(functionsRoot, fullPath), base })
+      if (entry.isDirectory()) {
+        walk(fullPath)
+      }
+    }
+  }
+  walk(functionsRoot)
+
+  const bracketed = routeSegments.filter((seg) => seg.base.includes('[') || seg.base.includes(']'))
+  assert.ok(bracketed.length >= 2, 'Expected dynamic routes in functions/ directory')
+  for (const seg of bracketed) {
+    assert.match(
+      seg.base,
+      /^(\[[A-Za-z0-9_]+\]|\[\[[A-Za-z0-9_]+\]\])$/,
+      `Invalid Cloudflare Pages Functions route parameter "${seg.base}" in functions/${seg.relPath}`,
+    )
+  }
+
+  // Verify DELETE /api/admin/media/[[key]] rejects missing/empty catch-all params safely
+  const bucket = createMockR2Bucket()
+  const env = { ...MEDIA_ENV_BASE, MEDIA_BUCKET: bucket }
+  const headers = await mediaAuthHeaders({ 'Content-Type': 'application/json' })
+
+  for (const emptyParams of [{}, { key: [] }, { key: '' }]) {
+    const res = await mediaDelete({
+      request: new Request('https://snaxlab.blog/api/admin/media', {
+        method: 'DELETE',
+        headers,
+        body: JSON.stringify({ confirm: true }),
+      }),
+      params: emptyParams,
+      env,
+    })
+    assert.equal(res.status, 400)
+    assert.equal((await res.json()).error.code, 'INVALID_MEDIA_KEY')
+  }
 })
