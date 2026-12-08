@@ -12,6 +12,40 @@ import { HttpError, handleApiError, jsonResponse } from '../../../_lib/response.
 import { parseJsonBody } from '../../../_lib/security.js'
 
 const MAX_CREATE_BODY_BYTES = 256 * 1024
+export const MAX_CONCURRENT_GITHUB_READS = 4
+
+async function loadPostSummariesBounded(mdxEntries, github, concurrency = MAX_CONCURRENT_GITHUB_READS) {
+  const loaded = []
+  const batchSize = Math.max(1, Math.min(5, concurrency))
+
+  for (let i = 0; i < mdxEntries.length; i += batchSize) {
+    const batch = mdxEntries.slice(i, i + batchSize)
+    const settled = await Promise.allSettled(
+      batch.map(async (entry) => {
+        const file = await github.getFile(entry.path)
+        const { frontmatter } = parseMdx(file.content)
+        return toPostSummary({
+          name: entry.name,
+          path: entry.path,
+          sha: file.sha,
+          size: file.size,
+          frontmatter,
+        })
+      }),
+    )
+
+    const firstRejected = settled.find((result) => result.status === 'rejected')
+    if (firstRejected) {
+      throw firstRejected.reason
+    }
+
+    for (const result of settled) {
+      loaded.push(result.value)
+    }
+  }
+
+  return loaded
+}
 
 export async function onRequestGet(context, { githubClient } = {}) {
   try {
@@ -43,19 +77,7 @@ export async function onRequestGet(context, { githubClient } = {}) {
       (entry) => entry.type === 'file' && /\.(md|mdx)$/i.test(entry.name),
     )
 
-    const loaded = await Promise.all(
-      mdxEntries.map(async (entry) => {
-        const file = await github.getFile(entry.path)
-        const { frontmatter } = parseMdx(file.content)
-        return toPostSummary({
-          name: entry.name,
-          path: entry.path,
-          sha: file.sha,
-          size: file.size,
-          frontmatter,
-        })
-      }),
-    )
+    const loaded = await loadPostSummariesBounded(mdxEntries, github)
 
     const counts = {
       all: loaded.length,

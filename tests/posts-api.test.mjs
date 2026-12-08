@@ -857,3 +857,85 @@ test('Phase 2G.2: publishing an archived post returns 409 POST_ARCHIVED with zer
   assert.equal((await pubDraftRes.json()).post.status, 'published')
   assert.equal(putFileCalls, 3)
 })
+
+test('GET /api/admin/posts bounds concurrent GitHub reads below Cloudflare Workers 6-connection limit and settles failed batches cleanly', async () => {
+  const initialFiles = {}
+  for (let i = 1; i <= 25; i += 1) {
+    const day = String(i).padStart(2, '0')
+    initialFiles[`src/content/blog/post-${day}-uz.mdx`] =
+      `---\ntitle: "Post ${day}"\ndescription: "Desc ${day}"\ndate: "2026-03-${day}"\nlang: "uz"\n---\n\nBody ${day}\n`
+  }
+
+  const { client } = createMockGitHub(initialFiles)
+  let inFlight = 0
+  let maxInFlight = 0
+  const origGetFile = client.getFile.bind(client)
+  client.getFile = async (filePath) => {
+    inFlight += 1
+    maxInFlight = Math.max(maxInFlight, inFlight)
+    await new Promise((resolve) => setTimeout(resolve, 2))
+    try {
+      return await origGetFile(filePath)
+    } finally {
+      inFlight -= 1
+    }
+  }
+
+  const headers = await authHeaders()
+  const res = await listPostsGet(
+    {
+      request: new Request('https://snaxlab.blog/api/admin/posts?page=1&limit=5&sort=date_desc', {
+        headers,
+      }),
+      env: TEST_ENV,
+    },
+    { githubClient: client },
+  )
+
+  assert.equal(res.status, 200)
+  const data = await res.json()
+  assert.equal(data.ok, true)
+  assert.equal(data.counts.all, 25)
+  assert.equal(data.items.length, 5)
+  assert.equal(data.items[0].id, 'post-25-uz.mdx')
+  assert.ok(
+    maxInFlight <= 4,
+    `Expected at most 4 concurrent GitHub reads (under Cloudflare Workers 6-connection limit), observed ${maxInFlight}`,
+  )
+  assert.equal(inFlight, 0)
+
+  // If one file in a batch fails, all in-flight promises in that batch settle before returning JSON 502
+  let settledAfterError = 0
+  const failingClient = {
+    listDirectory: client.listDirectory.bind(client),
+    async getFile(filePath) {
+      inFlight += 1
+      await new Promise((resolve) => setTimeout(resolve, 2))
+      try {
+        if (filePath.endsWith('post-02-uz.mdx')) {
+          throw new HttpError(502, 'GITHUB_API_ERROR', 'Upstream GitHub error')
+        }
+        return await origGetFile(filePath)
+      } finally {
+        inFlight -= 1
+        settledAfterError += 1
+      }
+    },
+  }
+
+  const errRes = await listPostsGet(
+    {
+      request: new Request('https://snaxlab.blog/api/admin/posts?page=1&limit=5&sort=date_desc', {
+        headers,
+      }),
+      env: TEST_ENV,
+    },
+    { githubClient: failingClient },
+  )
+  assert.equal(errRes.status, 502)
+  const errData = await errRes.json()
+  assert.equal(errData.ok, false)
+  assert.equal(errData.error.code, 'GITHUB_API_ERROR')
+  assert.equal(inFlight, 0)
+  assert.equal(settledAfterError, 4)
+})
