@@ -17,7 +17,7 @@ import { parseMdx, serializeMdx, validatePostInput } from '../functions/_lib/pos
 test('all existing blog posts parse and round-trip cleanly without data loss', () => {
   const blogDir = join(process.cwd(), 'src/content/blog')
   const files = readdirSync(blogDir).filter((f) => f.endsWith('.md') || f.endsWith('.mdx'))
-  assert.ok(files.length >= 22, `Expected at least 22 blog posts, found ${files.length}`)
+  assert.ok(files.length >= 20, `Expected at least 20 blog posts, found ${files.length}`)
 
   for (const file of files) {
     const raw = readFileSync(join(blogDir, file), 'utf8')

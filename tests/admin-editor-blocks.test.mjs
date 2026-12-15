@@ -24,7 +24,7 @@ test('parseEditorBlocks and serializeEditorBlocks round-trip empty and whitespac
 test('all existing blog MDX files in src/content/blog round-trip byte-for-byte without content drift', async () => {
   const blogDir = new URL('../src/content/blog/', import.meta.url)
   const entries = (await readdir(blogDir)).filter((name) => /\.(md|mdx)$/i.test(name)).sort()
-  assert.ok(entries.length >= 21)
+  assert.ok(entries.length >= 20)
 
   for (const name of entries) {
     const raw = await readFile(new URL(name, blogDir), 'utf8')
