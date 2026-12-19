@@ -1,0 +1,554 @@
+---
+title: "Riemann gipotezasi: tub sonlar sirini ochishga qaratilgan matematik izlanish"
+description: "Riemann gipotezasi, zeta funksiyasi, tub sonlar taqsimoti va uning 2026-yil dekabridagi ilmiy maqomi haqida keng qamrovli tahlil."
+date: "2026-12-19"
+lang: "uz"
+tags: ["matematika", "sonlar-nazariyasi", "riemann-gipotezasi", "tarix", "ilm-fan"]
+authors: ["enscribe"]
+---
+
+## Kirish
+
+Matematika tarixida tashqi ko‘rinishidan nihoyatda sodda, ammo ichki tuzilishi jihatidan bir necha asrlik ilmiy izlanishlarni harakatga keltirgan masalalar kam emas. Ana shunday markaziy muammolardan biri **Riemann gipotezasi**dir. 1859-yil noyabr oyida nemis matematigi Bernhard Riemann Berlin Fanlar akademiyasiga taqdim etgan atigi sakkiz-to‘qqiz bosma sahifalik maqolasida tub sonlarning taqsimotini o‘rganish chog‘ida bir qarashda qisqa izohdek tuyuladigan, biroq keyingi 167 yil davomida sonlar nazariyasi, kompleks analiz, algebraik geometriya va hatto nazariy fizikaning rivojlanish yo‘nalishini belgilab bergan farazni ilgari surdi.
+
+Riemann gipotezasining ilmiy qiymati shundaki, u matematikaning ikki mutlaqo farqli olami — **diskret aritmetika** (butun va tub sonlar) hamda **uzluksiz kompleks analiz** (silliq va analitik funksiyalar) o‘rtasida chuqur ko‘prik o‘rnatadi. Tub sonlar — $2, 3, 5, 7, 11, 13, \dots$ — natural sonlarning eng asosiy «qurilish g‘ishtlari» bo‘lishiga qaramay, ularning son o‘qi bo‘ylab joylashuvi tartibsiz va oldindan bashorat qilib bo‘lmaydigandek ko‘rinadi. Riemann bu tartibsizlik ortida **zeta funksiyasi** deb ataluvchi maxsus funksiyaning nollari joylashuvi bilan boshqariladigan qat’iy qonuniyat yotishini ko‘rsatib berdi.
+
+Mazkur maqolada Riemann gipotezasi bosqichma-bosqich, ortiqcha murakkablashtirishsiz, ammo matematik aniqlikni saqlagan holda tahlil qilinadi: uning tarixiy ildizlari va Bernhard Riemannning hayoti, Eulerning kashfiyotlari, zeta funksiyasining analitik davomi, kritik tasma va kritik chiziq, tub sonlar haqidagi teorema bilan bog‘liqligi, isbotlash yo‘lidagi tarixiy urinishlar, Clay matematika institutining Mingyillik mukofoti, kompyuter tekshiruvlari, sun’iy intellekt va Lean kabi formal isbot yordamchilarining roli hamda **2026-yil 19-dekabr holatiga ko‘ra** mazkur masalaning aniq va tekshirilgan akademik maqomi batafsil yoritiladi.
+
+---
+
+## 1. Riemann gipotezasi nima?
+
+Riemann gipotezasini rasmiy formulalarga o‘tishdan avval oddiy va tushunarli mantiqiy ko‘rinishda tasavvur qilish mumkin. Natural sonlar qatorida ketma-ket borar ekanmiz, tub sonlar — faqat $1$ ga va o‘ziga bo‘linadigan sonlar — goh bir-biriga juda yaqin (masalan, $11$ va $13$ yoki $29$ va $31$), goh esa katta bo‘shliqlar bilan (masalan, $113$ dan keyingi tub son $127$ bo‘lib, orada $13$ ta murakkab son bor) uchraydi. Kattaroq sonlarga chiqqan sari tub sonlar o‘rtacha hisobda siyraklashib boradi, biroq bu siyraklashuv bir tekis kechmaydi: u o‘rtacha qonuniyat atrofida doimiy tebranishlar hosil qiladi.
+
+Matematiklar XIX asrdayoq ma’lum bir $x$ chegarasigacha nechta tub son borligini taxminan ko‘rsatuvchi formulalarni topgan edilar. Biroq **asosiy savol** bu taxminning naqadar aniq ekanligida, ya’ni haqiqiy tub sonlar soni o‘rtacha kutilmadan qanchalik chetga chiqishida edi.
+
+Bernhard Riemann bu savolni yechish uchun **Riemann zeta funksiyasi** — $\zeta(s)$ deb ataluvchi kompleks o‘zgaruvchili funksiyani chuqur tahlil qildi. Har qanday funksiyaning eng muhim xususiyatlaridan biri uning **nollari**, ya’ni $\zeta(s) = 0$ tenglamasini qanoatlantiruvchi $s$ nuqtalaridir. Zeta funksiyasining ikki xil nollari mavjud:
+
+1. **Trivial (oddiy) nollar:** bular barcha manfiy juft butun sonlar — $s = -2, -4, -6, \dots$ bo‘lib, ularning mavjudligi funksiyaning simmetriya tenglamasidan bevosita kelib chiqadi.
+2. **Notrivial (nooddiy) nollar:** bular kompleks tekislikda haqiqiy qismi $0$ va $1$ oralig‘ida yotuvchi cheksiz ko‘p murakkab nuqtalardir.
+
+**Riemann gipotezasi** aynan shu ikkinchi guruh haqida qat’iy da’vo qiladi: *Riemann zeta funksiyasining barcha notrivial nollari kompleks tekislikdagi yagona vertikal to‘g‘ri chiziq — haqiqiy qismi $\frac{1}{2}$ ga teng bo‘lgan nuqtalar to‘plami ustida yotadi.*
+
+Agar bu tasdiq barcha cheksiz ko‘p notrivial nollar uchun to‘g‘ri bo‘lsa, tub sonlarning taqsimotidagi tebranishlar imkon qadar tartibli va muvozanatli ekanligi kelib chiqadi. Aksincha, agar hech bo‘lmaganda bitta notrivial nol bu chiziqdan chetda joylashgan bo‘lsa, tub sonlar taqsimotida hozirgacha kuzatilmagan keskin og‘ishlar yuzaga kelishi kerak bo‘lardi.
+
+---
+
+## 2. Bernhard Riemann: gipoteza ortidagi matematik
+
+Georg Friedrich Bernhard Riemann 1826-yil 17-sentabrda o‘sha paytdagi Gannover qirolligiga (hozirgi Germaniya) qarashli Breselenz qishlog‘ida lyuteran ruhoniysi Friedrich Bernhard Riemann va Charlotte Ebell oilasida tug‘ilgan. Olti farzandning ikkinchisi bo‘lgan Bernhard yoshligidan kamtarin, tortinchoq, ammo nihoyatda o‘tkir zehnli bola edi. Uning oilasi moddiy jihatdan ancha kamtarona hayot kechirgan, salomatlik bilan bog‘liq muammolar esa butun oilani ta’qib qilgan: onasi Riemann 20 yoshdaligida vafot etgan, akasi va uch opasi ham yoshligida hayotdan ko‘z yumgan.
+
+Riemannning matematik qobiliyati Lüneburg gimnaziyasida o‘qiyotgan kezlaridayoq yaqqol namoyon bo‘ldi. Gimnaziya direktori Schmalfuss unga shaxsiy kutubxonasidan Adrien-Marie Legendrenning 859 sahifalik *Théorie des Nombres* («Sonlar nazariyasi») asarini o‘qishga berganida, o‘smir Riemann kitobni atigi olti kun ichida o‘zlashtirib qaytargani haqidagi voqea tarixiy biografiyalarda qayd etilgan.
+
+1846-yilda Riemann otasining xohishiga ko‘ra Göttingen universitetiga ilohiyot va filologiya yo‘nalishiga o‘qishga kirdi. Biroq u yerda Carl Friedrich Gauss va Moritz Sternning matematika ma’ruzalariga qatnashgach, butun hayotini matematikaga bag‘ishlashga qaror qildi va otasidan yo‘nalishini o‘zgartirishga rozilik oldi. 1847–1849-yillarda u Berlin universitetida tahsil olib, o‘sha davrning yetuk matematiklari — Peter Gustav Lejeune Dirichlet, Carl Gustav Jacob Jacobi, Jakob Steiner va Gotthold Eisenstein qo‘lida saboq oldi. Aynan Dirichletning sonlar nazariyasi va analizdagi metodlari Riemannning keyingi tadqiqotlariga chuqur ta’sir ko‘rsatdi.
+
+1849-yilda Göttingenga qaytgan Riemann 1851-yilda Carl Friedrich Gauss rahbarligida *Grundlagen für eine allgemeine Theorie der Functionen einer veränderlichen complexen Grösse* («Bir kompleks o‘zgaruvchili funksiyalarning umumiy nazariyasi asoslari») mavzusida doktorlik dissertatsiyasini himoya qildi. Kamdan-kam hollarda maqtov aytadigan Gauss ushbu dissertatsiyaga yuqori baho berib, unda «chuqur va mustaqil matematik tadqiqot ruhi» mujassam ekanini yozgan. Bu ish zamonaviy kompleks analiz va **Riemann sirtlari** nazariyasiga asos soldi.
+
+1854-yil 10-iyunda Riemann Göttingen universitetida privat-dotsentlik (habilitatsiya) huquqini olish uchun mashhur ma’ruzasini o‘qidi: *Über die Hypothesen, welche der Geometrie zu Grunde liegen* («Geometriya asosida yotuvchi gipotezalar haqida»). An’anaga ko‘ra u fakultetga uchta mavzu taklif qilgan bo‘lib, Gauss uchinchi — geometriya asoslariga oid mavzuni tanlagan edi. Riemann ushbu ma’ruzada $n$-o‘lchamli egri fazolar (**Riemann ko‘pxilliklari**) va metrik tenzor g‘oyasini ilgari surdi; oltmish yil o‘tib Albert Einstein aynan shu matematik apparatga tayanib Umumiy nisbiylik nazariyasini yaratdi. Xuddi o‘sha davrda u **Riemann integrali**ning qat’iy ta’rifini ham ishlab chiqdi.
+
+1859-yil may oyida Dirichlet vafot etgach, 1859-yil 30-iyulda Riemann Göttingen universitetining matematika kafedrasi mudiri etib tayinlandi — bu lavozim ilgari Gauss va Dirichletga tegishli edi. Oradan ko‘p o‘tmay, avgust oyida u Berlin Qirollik Prussiya Fanlar akademiyasining muxbir a’zosi etib saylandi. Akademiya qoidalariga ko‘ra, yangi saylangan a’zo o‘zining so‘nggi ilmiy izlanishlari haqida hisobot taqdim etishi kerak edi.
+
+Riemann 1859-yil noyabr oyida akademiyaga *Ueber die Anzahl der Primzahlen unter einer gegebenen Grösse* («Berilgan kattalikdan kichik tub sonlar miqdori haqida») nomli maqolasini topshirdi. Bu uning sonlar nazariyasi bo‘yicha nashr etgan **yagona** maqolasi edi. Shunga qaramay, qo‘lyozmada olti sahifa, bosma nashrda esa to‘qqiz sahifadan iborat ushbu ish butun **analitik sonlar nazariyasi** fanini yangi bosqichga olib chiqdi.
+
+1862-yil iyun oyida Riemann Elise Kochga uylandi va ularning bir qizi tug‘ildi. Biroq o‘sha yilning kuzida qattiq shamollash sil (tuberkulyoz) kasalligiga aylanib ketdi. Salomatligini tiklash umidida u bir necha bor Italiyaning iliq iqlimiga safar qildi. 1866-yil 20-iyulda, atigi 39 yoshida, Italiyaning Lago Maggiore ko‘li bo‘yidagi Selasca qishlog‘ida vafot etdi. Riemannning shaxsiy qog‘ozlari orasida saqlanib qolgan hisob-kitoblarni 1932-yilda Carl Ludwig Siegel tahlil qilganida, Riemann 1859-yilgi maqolasidagi farazni shunchaki tasodifiy taxmin sifatida emas, balki chuqur analitik formulalar va dastlabki notrivial nollarning qo‘lda bajarilgan aniq hisoblari asosida ilgari surgani ma’lum bo‘ldi.
+
+---
+
+## 3. Tub sonlar va ularning matematikadagi o‘rni
+
+$1$ dan katta bo‘lib, faqat $1$ ga va o‘ziga qoldiqsiz bo‘linadigan natural son **tub son** deyiladi. Dastlabki tub sonlar quyidagilardir:
+
+$$
+2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37, 41, 43, 47, \dots
+$$
+
+E’tibor bering: $1$ soni tub son hisoblanmaydi. Buning sababi tasodifiy kelishuv emas, balki **Arifmetikaning asosiy teoremasi**ning yagonaligini saqlash zaruratidir. Ushbu teoremaga ko‘ra, $1$ dan katta har qanday natural son tub sonlarning ko‘paytmasi shaklida ifodalanishi mumkin va bu yoyilma ko‘paytuvchilarning tartibini hisobga olmaganda **yagonadir**. Masalan:
+
+$$
+60 = 2^2 \cdot 3 \cdot 5, \qquad 2026 = 2 \cdot 1013
+$$
+
+Agar $1$ tub son deb qabul qilinsa, $60 = 2^2 \cdot 3 \cdot 5 = 1 \cdot 2^2 \cdot 3 \cdot 5 = 1^2 \cdot 2^2 \cdot 3 \cdot 5$ tarzida cheksiz ko‘p yoyilmalar paydo bo‘lib, yagonalik xossasi buzilar edi.
+
+Kimyoda barcha moddalar kimyoviy elementlardan tashkil topgani kabi, arifmetikada ham barcha natural sonlar ko‘paytirish amali nuqtai nazaridan tub sonlardan «yig‘iladi». Qadimgi yunon matematigi Evklid miloddan avvalgi taxminan 300-yilda o‘zining *Negizlar* (*Stoicheia*, IX kitob, 20-taklif) asarida tub sonlarning **cheksiz ko‘pligini** qat’iy isbotlab bergan. Uning isboti bugungi kunda ham matematik mantiqning klassik namunasi sanaladi: agar tub sonlar chekli bo‘lib, $p_1, p_2, \dots, p_k$ dan iborat deb faraz qilinsa, $N = p_1 p_2 \cdots p_k + 1$ soni ularning hech biriga bo‘linmaydi; demak, $N$ ning o‘zi tub son yoki uning ro‘yxatda yo‘q yangi tub bo‘luvchisi mavjud.
+
+Biroq tub sonlarning cheksizligini bilish ularning qanday joylashganini tushunish uchun yetarli emas. Natural sonlar ko‘paytma (multiplikativ) tuzilishi jihatidan tub sonlarga tayanadi, ammo ularning son o‘qidagi joylashuvi qo‘shish (additiv) tartibiga bog‘liq. Aynan shu ikki tuzilma — **qo‘shish va ko‘paytirish** — o‘rtasidagi murakkab o‘zaro ta’sir tub sonlar taqsimotini o‘rganishni sonlar nazariyasining eng qiyin va eng qiziqarli sohasiga aylantiradi. Masalan, $1$ dan $100$ gacha $25$ ta tub son bor, $101$ dan $200$ gacha esa $21$ ta; millionlik oralig‘ida ularning zichligi ancha pasayadi, ammo hech qachon to‘liq yo‘qolmaydi va kichik masofalarda kutilmagan to‘planishlar yoki bo‘shliqlar hosil qilishda davom etadi.
+
+---
+
+## 4. Euler va Riemann: zeta funksiyasining shakllanishi
+
+Zeta funksiyasining dastlabki shakli Bernhard Riemanndan bir asrdan ko‘proq vaqt oldin shveytsariyalik buyuk matematik **Leonhard Euler** (1707–1783) tomonidan tadqiq etilgan. 1734–1735-yillarda Euler o‘sha davrning mashhur **Bazel muammosini** hal qilib, barcha natural sonlar kvadratlariga teskari sonlar yig‘indisi aniq qiymatga teng ekanini ko‘rsatdi:
+
+$$
+\sum_{n=1}^{\infty} \frac{1}{n^2} = 1 + \frac{1}{2^2} + \frac{1}{3^2} + \frac{1}{4^2} + \cdots = \frac{\pi^2}{6}
+$$
+
+1737-yilda e’lon qilingan *Variae observationes circa series infinitas* («Cheksiz qatorlar haqida turli kuzatuvlar») nomli asarida Euler ushbu qatorni istalgan $s > 1$ **haqiqiy son** uchun umumlashtirib, sonlar nazariyasidagi eng muhim ayniyatlardan biri — **Euler ko‘paytma formulasi**ni kashf etdi:
+
+$$
+\sum_{n=1}^{\infty} \frac{1}{n^s} = \prod_{p} \frac{1}{1 - p^{-s}} = \frac{1}{1 - 2^{-s}} \cdot \frac{1}{1 - 3^{-s}} \cdot \frac{1}{1 - 5^{-s}} \cdot \frac{1}{1 - 7^{-s}} \cdots \qquad (s > 1)
+$$
+
+Bu yerda chap tomondagi yig‘indi **barcha natural sonlar** $n = 1, 2, 3, \dots$ bo‘yicha, o‘ng tomondagi cheksiz ko‘paytma esa **faqat tub sonlar** $p = 2, 3, 5, 7, \dots$ bo‘yicha olinadi. Bu ayniyatning siri geometrik progressiya formulasida va Arifmetikaning asosiy teoremasida yotadi: har bir tub son $p$ uchun $\frac{1}{1 - p^{-s}} = 1 + p^{-s} + p^{-2s} + p^{-3s} + \cdots$ bo‘lib, barcha tub sonlar bo‘yicha bunday yig‘indilar bir-biriga ko‘paytirilganda, har bir natural son $n$ o‘zining yagona tub ko‘paytuvchilarga yoyilmasi orqali aynan bir marta $\frac{1}{n^s}$ shaklida hosil bo‘ladi.
+
+Euler bu ayniyat yordamida tub sonlarning cheksizligiga mutlaqo yangi, analitik isbot ham keltirdi: $s \to 1^{+}$ bo‘lganda chap tomondagi garmonik qator $1 + \frac{1}{2} + \frac{1}{3} + \cdots$ cheksizlikka intiladi; agar tub sonlar chekli bo‘lganida o‘ng tomondagi ko‘paytma chekli qiymatda qolgan bo‘lar edi. Hattoki Euler bundan ham kuchliroq natijani — tub sonlarga teskari sonlar qatori $\sum_p \frac{1}{p}$ ham uzoqlashishini (ya’ni cheksizlikka intilishini) isbotladi.
+
+Tarixiy aniqlik uchun Euler va Riemann o‘rtasidagi chegarani ravshan ajratib ko‘rsatish lozim:
+
+- **Euler (XVIII asr)** zeta funksiyasini asosan **haqiqiy o‘zgaruvchi** $s$ uchun o‘rgangan (shuningdek, ayrim divergent qatorlar uchun formal usullar bilan funksional bog‘lanishni sezgan va juft musbat hamda manfiy butun nuqtalardagi qiymatlarni Bernoulli sonlari bilan bog‘lagan).
+- **Riemann (1859)** esa tubdan yangi qadam tashladi: u $s$ o‘zgaruvchisini **kompleks son** $s = \sigma + it$ sifatida qaradi, funksiyani $\operatorname{Re}(s) > 1$ sohasidan tashqariga **analitik davom ettirish** orqali deyarli butun kompleks tekislikka kengaytirdi, funksional tenglamani qat’iy isbotladi va zeta funksiyasining kompleks nollarini tub sonlar taqsimoti bilan bevosita bog‘laydigan **aniq (eksplitsit) formula**ni keltirib chiqardi.
+
+Shunday qilib, Euler tub sonlar va cheksiz qator o‘rtasidagi ko‘prikni qurgan bo‘lsa, Riemann bu ko‘prikni kompleks tekislikning cheksiz kengliklariga olib chiqib, uning ustida zamonaviy analitik sonlar nazariyasini barpo etdi.
+
+---
+
+## 5. Riemann zeta funksiyasi
+
+Riemann zeta funksiyasining boshlang‘ich ta’rifi cheksiz Dirichlet qatori ko‘rinishida beriladi:
+
+$$
+\zeta(s) = \sum_{n=1}^{\infty} \frac{1}{n^s} = 1 + \frac{1}{2^s} + \frac{1}{3^s} + \frac{1}{4^s} + \cdots, \qquad \operatorname{Re}(s) > 1
+$$
+
+Bu yerda $s = \sigma + it$ — kompleks son bo‘lib, $\sigma = \operatorname{Re}(s)$ uning haqiqiy qismi, $t = \operatorname{Im}(s)$ esa mavhum qismidir. Kompleks daraja $n^{-s}$ quyidagicha aniqlanadi:
+
+$$
+n^{-s} = e^{-s \ln n} = e^{-(\sigma + it)\ln n} = n^{-\sigma}\bigl(\cos(t \ln n) - i \sin(t \ln n)\bigr)
+$$
+
+Ushbu hadning moduli (absolyut qiymati) $|n^{-s}| = n^{-\sigma}$ ga teng. Shuning uchun yuqoridagi qator faqat $\sigma = \operatorname{Re}(s) > 1$ yarim tekisligida absolyut yaqinlashadi va shu sohada silliq (golomorf) funksiyani belgilaydi.
+
+### Boshlang‘ich qatorning cheklovi
+
+Ko‘plab ommabop tushuntirishlarda keng tarqalgan jiddiy xatolardan biri $\zeta(s) = \sum_{n=1}^{\infty} n^{-s}$ formulasini barcha kompleks $s$ lar uchun to‘g‘ri deb o‘ylashdir. Aslida $\operatorname{Re}(s) \le 1$ sohasida bu qator **yaqinlashmaydi** (uzoqlashadi). Masalan:
+- $s = 1$ da u mashhur uzoqlashuvchi garmonik qatorga aylanadi: $1 + \frac{1}{2} + \frac{1}{3} + \cdots = \infty$.
+- $s = -1$ da esa $1 + 2 + 3 + 4 + \cdots$ ko‘rinishini oladi va oddiy ma’noda cheksizlikka ketadi.
+
+Biroq ko‘pincha ilmiy-ommabop matnlarda uchraydigan $\zeta(-1) = -\frac{1}{12}$ tengligi «$1 + 2 + 3 + \cdots = -\frac{1}{12}$» degan ma’noni bermaydi; u boshlang‘ich qatorning emas, balki zeta funksiyasining **analitik davomi** $s = -1$ nuqtada qabul qiladigan aniq qiymatini bildiradi.
+
+### Analitik davom ettirish
+
+Kompleks analizda **analitik davom ettirish** deb ataluvchi kuchli tamoyil mavjud: agar kompleks tekislikning biror ochiq sohasida aniqlangan analitik funksiya kattaroq bog‘lamli sohaga analitik (yoki meromorf) tarzda kengaytirilishi mumkin bo‘lsa, bunday kengaytma **yagonadir**.
+
+Dastlab $\zeta(s)$ ni $\operatorname{Re}(s) > 0$ (lekin $s \neq 1$) sohasiga kengaytirishning eng tushunarli usuli **Dirichlet eta funksiyasi**dan foydalanishdir:
+
+$$
+\eta(s) = \sum_{n=1}^{\infty} \frac{(-1)^{n-1}}{n^s} = 1 - \frac{1}{2^s} + \frac{1}{3^s} - \frac{1}{4^s} + \cdots
+$$
+
+$\operatorname{Re}(s) > 1$ sohasida barcha juft hadlarni ajratib hisoblasak, $\eta(s) = (1 - 2^{1-s})\zeta(s)$ ayniyati kelib chiqadi. Demak:
+
+$$
+\zeta(s) = \frac{1}{1 - 2^{1-s}} \sum_{n=1}^{\infty} \frac{(-1)^{n-1}}{n^s}
+$$
+
+O‘ng tomondagi ishora almashinuvchi qator $\operatorname{Re}(s) > 0$ bo‘lgan barcha kompleks sonlar uchun yaqinlashadi! Shu tariqa zeta funksiyasi $\operatorname{Re}(s) > 0$ yarim tekisligiga (faqat $s = 1$ dagi oddiy qutbdan tashqari) analitik davom ettiriladi.
+
+### Funksional tenglama va butun tekislikka kengaytirish
+
+Riemann 1859-yilgi maqolasida zeta funksiyasini $s = 1$ nuqtasidan tashqari **butun kompleks tekislikka** ($\mathbb{C} \setminus \{1\}$) analitik davom ettirdi va uning eng go‘zal xossalaridan biri — **funksional tenglama**ni isbotladi:
+
+$$
+\zeta(s) = 2^s \pi^{s-1} \sin\!\left(\frac{\pi s}{2}\right) \Gamma(1 - s)\, \zeta(1 - s)
+$$
+
+Bu yerda $\Gamma(z)$ — faktorial funksiyasining kompleks sonlarga umumlashmasi bo‘lgan **Euler gamma funksiyasi**dir (natural $n$ uchun $\Gamma(n) = (n-1)!$). Ushbu tenglama funksiyaning $s$ nuqtadagi qiymatini uning $s = \frac{1}{2}$ nuqtasiga nisbatan simmetrik jufti bo‘lgan $1 - s$ nuqtadagi qiymati bilan bog‘laydi.
+
+Riemann bu simmetriyani yanada ravshanroq ko‘rsatish uchun **to‘ldirilgan zeta funksiyasi** — $\xi(s)$ («ksi funksiyasi»)ni kiritdi:
+
+$$
+\xi(s) = \frac{1}{2} s(s - 1)\pi^{-s/2}\Gamma\!\left(\frac{s}{2}\right)\zeta(s)
+$$
+
+$\xi(s)$ butun kompleks tekislikda qutblarsiz (butun) analitik funksiya bo‘lib, quyidagi mukammal simmetriya tenglamasini qanoatlantiradi:
+
+$$
+\xi(s) = \xi(1 - s)
+$$
+
+Funksional tenglama orqali $\operatorname{Re}(s) < 0$ sohasidagi barcha qiymatlar $\operatorname{Re}(1-s) > 1$ sohasidagi ma’lum qiymatlar orqali hisoblanadi. Xususan, $\zeta(0) = -\frac{1}{2}$ va $\zeta(-1) = -\frac{1}{12}$ qiymatlari aynan shu tenglamadan qat’iy ravishda kelib chiqadi. $s = 1$ nuqtasida esa $\zeta(s)$ **oddiy qutb**ga ega bo‘lib, uning chegirmasi (rezidyu) $1$ ga teng: $\lim_{s \to 1} (s - 1)\zeta(s) = 1$.
+
+---
+
+## 6. Trivial va notrivial nollar
+
+$\zeta(s) = 0$ tenglamasining barcha yechimlari kompleks tekislikda ikki keskin farqli toifaga bo‘linadi: **trivial** va **notrivial** nollar.
+
+### Trivial nollar
+
+Funksional tenglamaga diqqat bilan qaraylik:
+
+$$
+\zeta(s) = 2^s \pi^{s-1} \sin\!\left(\frac{\pi s}{2}\right) \Gamma(1 - s)\, \zeta(1 - s)
+$$
+
+Agar $s$ manfiy juft butun son bo‘lsa, ya’ni $s = -2, -4, -6, \dots$ ($s = -2k$, bu yerda $k \in \mathbb{N}$), u holda:
+- $\sin\!\left(\frac{\pi s}{2}\right) = \sin(-\pi k) = 0$ bo‘ladi;
+- $1 - s = 1 + 2k > 1$ bo‘lgani sababli $\Gamma(1 - s) = (2k)!$ ham, $\zeta(1 - s)$ ham chekli va noldan farqli qiymatga ega bo‘ladi.
+
+Natijada barcha $k = 1, 2, 3, \dots$ uchun $\zeta(-2k) = 0$ tengligi bajariladi.
+
+Xo‘sh, nima uchun $s = 0$ da ham $\sin(0) = 0$ bo‘lishiga qaramay, $s = 0$ nol emas? Sababi $s = 0$ nuqtada $1 - s = 1$ bo‘lib, $\zeta(1 - s)$ oddiy qutbga (cheksizlikka) ega bo‘ladi; $\sin(\pi s / 2)$ ning noli bilan $\zeta(1 - s)$ ning qutbi o‘zaro qisqarib, chekli va noldan farqli qiymat — $\zeta(0) = -\frac{1}{2}$ ni beradi. Musbat juft sonlar $s = 2, 4, 6, \dots$ da esa $\Gamma(1 - s)$ qutbga ega bo‘lgani uchun $\sin(\pi s / 2)$ ning noli bilan qisqaradi va $\zeta(2k) > 1$ bo‘lib qolaveradi.
+
+Manfiy juft sonlardagi bu nollar kelib chiqishi sodda va to‘liq tushunarli bo‘lgani uchun **trivial nollar** deb ataladi. Ular tub sonlar taqsimotining asosiy tebranishlarida hal qiluvchi rol o‘ynamaydi (aniq formulada faqat juda kichik tuzatish hadini beradi).
+
+### Notrivial nollar
+
+$\operatorname{Re}(s) > 1$ sohasida zeta funksiyasining **hech qanday noli yo‘q**. Buni Euler ko‘paytmasi bevosita ko‘rsatadi: $\prod_p (1 - p^{-s})^{-1}$ yaqinlashuvchi cheksiz ko‘paytma bo‘lib, uning birorta ham ko‘paytuvchisi nolga teng emas, shuning uchun ko‘paytmaning o‘zi ham nol bo‘la olmaydi.
+
+Funksional tenglama simmetriyasiga ko‘ra, agar $\operatorname{Re}(s) > 1$ da nol yo‘q bo‘lsa, $\operatorname{Re}(s) < 0$ sohasida ham trivial nollardan ($-2, -4, -6, \dots$) boshqa hech qanday nol mavjud bo‘la olmaydi.
+
+Demak, zeta funksiyasining barcha qolgan nollari — **notrivial nollar** — faqat $0 \le \operatorname{Re}(s) \le 1$ sohasida joylashishi mumkin. 1896-yilda Jacques Hadamard va Charles Jean de la Vallée Poussin mustaqil ravishda $\operatorname{Re}(s) = 1$ to‘g‘ri chizig‘ida (va simmetriya bo‘yicha $\operatorname{Re}(s) = 0$ chizig‘ida ham) zeta funksiyasining birorta ham noli yo‘qligini isbotladilar. Natijada barcha notrivial nollar qat’iy ravishda $0 < \operatorname{Re}(s) < 1$ ochiq sohasida yotishi aniqlandi.
+
+Riemannning 1859-yilgi ishi va Hans von Mangoldtning 1895–1905-yillardagi qat’iy isbotlaridan ma’lumki, notrivial nollar soni **cheksiz ko‘p**. Aniqrog‘i, mavhum qismi $0$ va $T$ oralig‘ida yotuvchi notrivial nollar soni $N(T)$ quyidagi **Riemann–von Mangoldt formulasi**ga bo‘ysunadi:
+
+$$
+N(T) = \frac{T}{2\pi} \ln\!\left(\frac{T}{2\pi}\right) - \frac{T}{2\pi} + O(\ln T)
+$$
+
+Bu formula $T$ oshgan sari notrivial nollar tobora zichlashib borishini ko‘rsatadi.
+
+---
+
+## 7. Kritik tasma va kritik chiziq
+
+Notrivial nollar joylashuvini aniq tasavvur qilish uchun **kompleks tekislik** tushunchasini eslab o‘tamiz. Har qanday kompleks son $s = \sigma + it$ ikki o‘lchamli tekislikdagi $(\sigma, t)$ koordinatali nuqta sifatida tasvirlanadi: gorizontal o‘q — **haqiqiy o‘q** ($\operatorname{Re}(s) = \sigma$), vertikal o‘q esa — **mavhum o‘q** ($\operatorname{Im}(s) = t$).
+
+Ushbu tekislikda zeta funksiyasi uchun ikki asosiy geometrik obyekt ajratiladi:
+
+1. **Kritik tasma** (*critical strip*): haqiqiy qismi $0$ dan katta va $1$ dan kichik bo‘lgan barcha kompleks sonlar to‘plami:
+   $$
+   \{ s \in \mathbb{C} : 0 < \operatorname{Re}(s) < 1 \}
+   $$
+   Barcha notrivial nollar aynan shu vertikal tasma ichida joylashgan.
+
+2. **Kritik chiziq** (*critical line*): kritik tasmani teng ikkiga bo‘luvchi, haqiqiy qismi aynan $\frac{1}{2}$ ga teng bo‘lgan vertikal to‘g‘ri chiziq:
+   $$
+   \left\{ s \in \mathbb{C} : \operatorname{Re}(s) = \frac{1}{2} \right\} = \left\{ \frac{1}{2} + it : t \in \mathbb{R} \right\}
+   $$
+
+![Kompleks tekislikda kritik tasma, kritik chiziq, trivial nollar va dastlabki notrivial nollar](/imgs/riemann-critical-strip.svg)
+
+### Simmetriya qonuniyati
+
+Notrivial nollar kritik tasma ichida ikki xil simmetriyaga bo‘ysunadi:
+- **Haqiqiy o‘qqa nisbatan simmetriya:** zeta funksiyasi haqiqiy o‘qda haqiqiy qiymatlar qabul qilgani uchun $\zeta(\overline{s}) = \overline{\zeta(s)}$ tengligi o‘rinli. Demak, agar $\rho = \sigma + it$ nol bo‘lsa, uning kompleks qo‘shmasi $\overline{\rho} = \sigma - it$ ham albatta nol bo‘ladi.
+- **Kritik chiziqqa nisbatan simmetriya:** $\xi(s) = \xi(1 - s)$ funksional tenglamasiga ko‘ra, agar $\rho$ notrivial nol bo‘lsa, $1 - \rho$ ham notrivial nol bo‘ladi.
+
+Shu ikki simmetriya birgalikda juda muhim geometrik xulosa beradi: agar biror notrivial nol $\rho = \sigma + it$ kritik chiziqdan chetda ($\sigma \neq \frac{1}{2}$) joylashgan bo‘lsa, u yolg‘iz bo‘la olmaydi — unga mos ravishda **to‘rtta nol** ($\rho$, $\overline{\rho}$, $1 - \rho$, $1 - \overline{\rho}$) kritik chiziqning ikki tomonida to‘g‘ri to‘rtburchak uchlarida paydo bo‘lishi shart. Agar nol kritik chiziqning o‘zida ($\sigma = \frac{1}{2}$) joylashsa, bu to‘rtlik ikkita qo‘shma nuqtaga ($\frac{1}{2} + it$ va $\frac{1}{2} - it$) qisqaradi.
+
+### Dastlabki notrivial nollar misoli
+
+Dastlabki beshta notrivial nol (yuqori yarim tekislikda, ya’ni $t > 0$ uchun) taqriban quyidagi nuqtalarda joylashgan:
+
+- $\rho_1 \approx \frac{1}{2} + 14.134725i$
+- $\rho_2 \approx \frac{1}{2} + 21.022040i$
+- $\rho_3 \approx \frac{1}{2} + 25.010858i$
+- $\rho_4 \approx \frac{1}{2} + 30.424876i$
+- $\rho_5 \approx \frac{1}{2} + 32.935062i$
+
+Ularning har biri uchun $\zeta(\rho_k) = 0$ va $\operatorname{Re}(\rho_k) = \frac{1}{2}$ bajariladi. $\operatorname{Re}(s) = \frac{1}{2}$ sharti shuni anglatadiki, notrivial nolning mavhum qismi $t$ qanchalik katta bo‘lishidan qat’i nazar, uning haqiqiy qismi hech qachon $\frac{1}{2}$ dan na chapga, na o‘ngga og‘maydi.
+
+---
+
+## 8. Gipotezaning matematik ifodasi
+
+Riemann gipotezasining zamonaviy, qat’iy matematik ifodasi quyidagichadir:
+
+$$
+\forall s \in \mathbb{C}, \qquad \Bigl(\zeta(s) = 0 \ \land\ s \notin \{-2, -4, -6, \dots\}\Bigr) \implies \operatorname{Re}(s) = \frac{1}{2}
+$$
+
+Boshqacha, ekvivalent tarzda: *Riemann zeta funksiyasining barcha notrivial nollari $\rho = \frac{1}{2} + i\gamma$ ($\gamma \in \mathbb{R}$) ko‘rinishiga ega.*
+
+Har bir tarkibiy qismning aniq ma’nosini ko‘rib chiqamiz:
+- $\forall s \in \mathbb{C}$ — «kompleks sonlar maydonidagi har qanday $s$ uchun».
+- $\zeta(s) = 0$ — «analitik davom ettirilgan Riemann zeta funksiyasi ushbu $s$ nuqtada nolga teng».
+- $s \notin \{-2, -4, -6, \dots\}$ — «$s$ trivial nollar to‘plamiga kirmaydi».
+- $\implies \operatorname{Re}(s) = \frac{1}{2}$ — «bundan $s$ ning haqiqiy qismi aynan $\frac{1}{2}$ ga teng ekanligi kelib chiqadi».
+
+Riemannning o‘zi 1859-yilgi maqolasida ushbu farazni biroz boshqacha, lekin mutlaqo ekvivalent ko‘rinishda yozgan edi. U $s = \frac{1}{2} + it$ almashtirishini bajarib, $\Xi(t) = \xi\!\left(\frac{1}{2} + it\right)$ funksiyasini kiritgan va bu funksiyaning barcha nollari **haqiqiy sonlar** ($t \in \mathbb{R}$) bo‘lishini taxmin qilgan. Riemann o‘z matnida mashhur ehtiyotkor iborani qoldirgan: *«Barcha ildizlarning haqiqiy ekanligi juda ehtimoldan xoli emas [juda ehtimolli]. Albatta, buning qat’iy isbotini topish maqsadga muvofiq bo‘lar edi; biroq bir necha qisqa va muvaffaqiyatsiz urinishlardan so‘ng, uni izlashni vaqtincha chetga surib qo‘ydim, chunki u tadqiqotimning bevosita keyingi maqsadi uchun zarur emas edi.»*
+
+Shuni ham ta’kidlash kerakki, Riemann gipotezasining matematikada o‘nlab **ekvivalent ifodalari** ma’lum. Ularning ba’zilari hatto kompleks analizni yoki zeta funksiyasini tilga olmasdan, faqat butun sonlar arifmetikasi tilida bayon qilinadi (masalan, Guy Robinning 1984-yilgi tengsizligi yoki Jeffrey Lagariasning 2002-yilgi bo‘luvchilar yig‘indisi haqidagi mezoni). Bu esa gipoteza nafaqat analiz, balki elementar sonlar nazariyasining eng tub qonuniyatlari bilan uzviy bog‘liqligini ko‘rsatadi.
+
+---
+
+## 9. Tub sonlar taqsimoti bilan bog‘liqligi
+
+Riemann gipotezasini oddiy bir funksional qiziqishdan butun matematikaning markaziy masalasiga aylantirgan narsa — uning **tub sonlar taqsimoti** bilan bevosita bog‘liqligidir.
+
+Har qanday $x > 0$ haqiqiy son uchun $x$ dan oshmaydigan tub sonlar miqdorini **tub sonlarni sanovchi funksiya** $\pi(x)$ bilan belgilaymiz:
+
+$$
+\pi(x) = \#\{p \le x : p \text{ tub son}\}
+$$
+
+Masalan, $\pi(10) = 4$ (chunki $2, 3, 5, 7$ tub), $\pi(100) = 25$, $\pi(1000) = 168$.
+
+### Tub sonlar haqidagi teorema (PNT)
+
+XVIII asr oxirida o‘n besh yoshli Carl Friedrich Gauss (1792–1793-yillarda, keyinchalik 1849-yilgi maktubida bayon qilgan) va Adrien-Marie Legendre tub sonlar jadvallarini o‘rganib, katta $x$ lar atrofida tub sonlar zichligi taxminan $\frac{1}{\ln x}$ ga teng ekanini payqadilar. Gauss bundan yanada aniqroq yaqinlashish sifatida **logarifmik integral**ni taklif etdi:
+
+$$
+\operatorname{Li}(x) = \int_2^x \frac{dt}{\ln t}
+$$
+
+Bir asr o‘tib, 1896-yilda Jacques Hadamard va Charles Jean de la Vallée Poussin mustaqil ravishda Riemannning 1859-yilgi g‘oyalarini rivojlantirib, **Tub sonlar haqidagi teorema**ni (*Prime Number Theorem*) qat’iy isbotladilar:
+
+$$
+\lim_{x \to \infty} \frac{\pi(x)}{x / \ln x} = 1, \qquad \text{ya’ni} \qquad \pi(x) \sim \operatorname{Li}(x) \quad (x \to \infty)
+$$
+
+Muhim fakt: ushbu teoremaning isboti aynan zeta funksiyasining $\operatorname{Re}(s) = 1$ to‘g‘ri chizig‘ida nollarga ega emasligiga tayanadi. Ya’ni, nollarning $\operatorname{Re}(s) = 1$ chegarasiga tegmasligi tub sonlarning **o‘rtacha taqsimotini** belgilaydi.
+
+### Xatolik hadi va Riemannning aniq formulasi
+
+Tub sonlar haqidagi teorema $\pi(x)$ ning o‘rtacha o‘sish sur’atini beradi, ammo haqiqiy $\pi(x)$ qiymati $\operatorname{Li}(x)$ dan qanchalik farq qilishini — ya’ni $|\pi(x) - \operatorname{Li}(x)|$ **xatolik hadini** — aniq cheklamaydi.
+
+Riemannning 1859-yilgi maqolasidagi eng hayratlanarli kashfiyot — bu tub sonlar taqsimoti va notrivial nollar o‘rtasidagi **aniq formula**dir. Zamonaviy ko‘rinishda u ko‘pincha Chebyshevning $\psi(x) = \sum_{p^k \le x} \ln p$ (tub sonlar darajalarining logarifmik vaznli yig‘indisi) funksiyasi uchun yoziladi (bu yerda $\psi_0(x)$ sakrash nuqtalarida chap va o‘ng limitlarning o‘rtachasidir):
+
+$$
+\psi_0(x) = x - \sum_{\rho} \frac{x^{\rho}}{\rho} - \ln(2\pi) - \frac{1}{2}\ln\!\left(1 - x^{-2}\right), \qquad (x > 1)
+$$
+
+Ushbu formulaning yuragi — barcha notrivial nollar $\rho = \beta + i\gamma$ bo‘yicha olingan $\sum_{\rho} \frac{x^{\rho}}{\rho}$ yig‘indisidir. Har bir notrivial nol bu yig‘indiga to‘lqin ko‘rinishidagi had qo‘shadi, chunki:
+
+$$
+x^{\rho} = x^{\beta + i\gamma} = x^{\beta} \cdot e^{i\gamma \ln x} = x^{\beta}\bigl(\cos(\gamma \ln x) + i\sin(\gamma \ln x)\bigr)
+$$
+
+Bu yerda $x^{\beta}$ — to‘lqinning **amplitudasi** (o‘lchami), $\gamma$ esa uning **chastotasi**dir. Mana endi Riemann gipotezasining tub mohiyati yaqqol ko‘rinadi:
+- Agar barcha notrivial nollar uchun $\beta = \operatorname{Re}(\rho) = \frac{1}{2}$ bo‘lsa, har bir tebranish hadining amplitudasi $x^{1/2} = \sqrt{x}$ tartibida bo‘ladi.
+- Agar hech bo‘lmaganda bitta nol $\beta > \frac{1}{2}$ (masalan, $\beta = 0.7$) bo‘lsa, uning to‘lqini $x^{0.7}$ tezlikda o‘sib, tub sonlar taqsimotida $\sqrt{x}$ dan ancha katta og‘ishlarni keltirib chiqaradi (simmetriya tufayli $1 - \beta$ da ham nol bo‘ladi, shu bois barcha nollar $\frac{1}{2}$ chizig‘ida turishi mumkin bo‘lgan **eng kichik** maksimal amplitudani ta’minlaydi).
+
+1901-yilda shved matematigi **Helge von Koch** bu bog‘lanishni qat’iy ekvivalentlik shaklida isbotladi: Riemann gipotezasi quyidagi bahoning o‘rinli bo‘lishiga **aynan teng kuchlidir**:
+
+$$
+\pi(x) = \operatorname{Li}(x) + O\!\left(\sqrt{x}\,\ln x\right)
+$$
+
+1976-yilda Lowell Schoenfeld bu natijani aniq konstanta bilan mustahkamladi: agar Riemann gipotezasi to‘g‘ri bo‘lsa, barcha $x \ge 2657$ uchun quyidagi tengsizlik bajariladi:
+
+$$
+|\pi(x) - \operatorname{Li}(x)| < \frac{1}{8\pi}\sqrt{x}\,\ln x
+$$
+
+Buni sodda raqamda tasavvur qilaylik: $x = 10^{12}$ (bir trillion) bo‘lganda $\pi(x)$ taxminan $37.6$ milliardga teng, $\sqrt{x}$ esa atigi bir million. Demak, Riemann gipotezasi tub sonlar taqsimotining $\operatorname{Li}(x)$ ga nisbatan og‘ishi nisbiy ma’noda nihoyatda kichik va «tasodifiy sayr» (kvadrat ildiz qonuni) darajasida tartibli ekanini kafolatlaydi.
+
+---
+
+## 10. Nima uchun isbotlash shunchalik qiyin?
+
+Bir qarashda, o‘n trillionlab nollarning barchasi kritik chiziqda yotgani tekshirilgan bo‘lsa, gipotezani isbotlash ham unchalik uzoq bo‘lmasligi kerakdek tuyuladi. Biroq matematikada bunday xulosa chuqur xatodir. Riemann gipotezasining bir yarim asrdan ortiq vaqt mobaynida ochiq qolishiga bir nechta tub sabablar bor.
+
+Birinchidan, **cheksizlik muammosi**: sonli hisoblashlar qanchalik katta bo‘lmasin, ular har doim **chekli** sondagi nollarni tekshiradi. Hatto $10^{13}$ ta nolning barchasi $\operatorname{Re}(s) = \frac{1}{2}$ chizig‘ida yotsa ham, $10^{1000}$-nolning chiziqdan $10^{-50}$ masofaga chetga chiqmasligiga hech qanday kafolat yo‘q. Sonlar nazariyasida juda katta qiymatlardagina buziladigan hodisalar ma’lum: masalan, $\pi(x) < \operatorname{Li}(x)$ tengsizligi insoniyat tekshirgan barcha kichik va o‘rta sonlar uchun bajariladi, ammo John Edensor Littlewood 1914-yilda bu farqning ishorasi cheksiz ko‘p marta almashishini isbotlagan (birinchi ishora almashinuvi $1.397 \times 10^{316}$ atrofidan kichik bo‘lgan ulkan sonda yuz beradi).
+
+Ikkinchidan, **klassik analiz vositalarining chegarasi**: zeta funksiyasi $\operatorname{Re}(s) > 1$ da Euler ko‘paytmasi va Dirichlet qatori orqali yaxshi ifodalanadi, ammo kritik tasma ($0 < \operatorname{Re}(s) < 1$) ichida boshlang‘ich qator ham, Euler ko‘paytmasi ham to‘g‘ridan-to‘g‘ri yaqinlashmaydi. Bu sohada funksiyaning xatti-harakati nihoyatda murakkab interferensiya va nozik bekor qilish (cancellation) hodisalariga bog‘liq.
+
+Uchinchidan, **Riemann gipotezasining «chegaraviy» tabiati**: 2020-yilda Brad Rodgers va Terence Tao mashhur **de Bruijn–Newman doimiysi** $\Lambda$ uchun $\Lambda \ge 0$ ekanini isbotladilar. Ma’lumki, Riemann gipotezasi $\Lambda \le 0$ shartiga ekvivalentdir. Demak, agar Riemann gipotezasi to‘g‘ri bo‘lsa, $\Lambda$ aynan $0$ ga teng bo‘lishi kerak — ya’ni gipoteza «zo‘rg‘a», hech qanday zaxira bo‘shlig‘isiz bajariladi. Analitik usullarda kichik bir qo‘pol baho yoki ehtiyotkorlik zaxirasi darhol nollarning chiziqdan chiqishiga yo‘l ochib qo‘yadi.
+
+To‘rtinchidan, **geometrik analogning yo‘qligi**: 1940-yillarda André Weil chekli maydonlar ustidagi algebraik egri chiziqlar uchun Riemann gipotezasining analogini, 1974-yilda esa Pierre Deligne yuqori o‘lchamli algebraik xilma-xilliklar uchun Weil gipotezalarini isbotlagan edi. Bu isbotlar kuchli algebraik geometriya va kogomologiya apparatiga tayangan. Biroq butun sonlar halqasi $\mathbb{Z}$ ustida xuddi shunday tabiiy geometrik va kogomologik nazariyani qurish (masalan, «bir elementli maydon» $\mathbb{F}_1$ g‘oyasi) o‘nlab yillar davomida sonlar nazariyasining eng murakkab to‘sig‘i bo‘lib keldi.
+
+---
+
+## 11. Riemann gipotezasini isbotlashga urinishlar tarixi
+
+1859-yildan buyon dunyoning eng yetuk matematiklari Riemann gipotezasini to‘g‘ridan-to‘g‘ri isbotlashga yoki unga tobora yaqinlashuvchi qisman natijalarni olishga harakat qilib keldilar. Bu tarixni asosiy ilmiy bosqichlar orqali kuzatish mumkin:
+
+- **1859 — Bernhard Riemann:** Zeta funksiyasining analitik davomini va funksional tenglamasini isbotladi, gipotezani ilgari surdi va shaxsiy qog‘ozlarida dastlabki bir nechta nolni qo‘lda hisobladi.
+- **1896 — Jacques Hadamard va Charles Jean de la Vallée Poussin:** Mustaqil ravishda $\operatorname{Re}(s) = 1$ chizig‘ida nollar yo‘qligini isbotlab, Tub sonlar haqidagi teoremani tasdiqladilar.
+- **1900 — David Hilbert:** Parijda bo‘lib o‘tgan Ikkinchi Xalqaro matematiklar kongressida o‘zining mashhur 23 ta muammosini e’lon qildi. **Hilbertning 8-muammosi** aynan Riemann gipotezasini (Goldbach muammosi va egizak tub sonlar masalasi bilan birga) o‘z ichiga olgan. Hilbert keyinchalik «agar yuz yildan keyin uyg‘onib qolsam, birinchi beradigan savolim — Riemann gipotezasi isbotlandimi, degan savol bo‘lar edi» degan fikri bilan mashhur (bu iqtibos turli tarixiy xotiralarda keltiriladi).
+- **1901 — Helge von Koch:** Riemann gipotezasi $\pi(x) = \operatorname{Li}(x) + O(\sqrt{x}\ln x)$ bahosiga ekvivalent ekanini isbotladi.
+- **1914 — Godfrey Harold Hardy:** Kritik chiziq $\operatorname{Re}(s) = \frac{1}{2}$ ustida **cheksiz ko‘p** notrivial nol yotishini isbotladi. Bu kritik chiziq haqidagi ilk yirik nazariy yutuq edi.
+- **1942 — Atle Selberg:** Nafaqat cheksiz ko‘p, balki barcha notrivial nollarning **musbat ulushi** (nolga teng bo‘lmagan foizi) kritik chiziqda yotishini isbotladi.
+- **1940–1974 — André Weil va Pierre Deligne:** Chekli maydonlar ustidagi zeta funksiyalari uchun Riemann gipotezasining geometrik analoglarini (Weil gipotezalarini) to‘liq isbotladilar.
+- **1972–1973 — Hugh Montgomery va Freeman Dyson:** Montgomery kritik chiziqdagi nollar orasidagi masofalarning statistik taqsimoti (juft korrelyatsiya) formulasini topdi; fizik Freeman Dyson bu formula kvant mexanikasidagi **tasodifiy Ermit matritsalar (GUE)** xos qiymatlarining taqsimoti bilan aynan bir xil ekanini payqadi. Bu kashfiyot Hilbert–Pólya g‘oyasiga (nollar biror o‘z-o‘ziga qo‘shma operatorning xos qiymatlari bo‘lishi mumkinligi haqidagi tasavvurga) ulkan turtki berdi.
+- **1974 — Norman Levinson:** Notrivial nollarning **uchdan bir qismidan ko‘prog‘i** ($\frac{1}{3}$ dan ortig‘i) kritik chiziqda yotishini isbotladi.
+- **1989 — Brian Conrey:** Ushbu ulushni **beshdan ikki qismdan yuqori** ($\frac{2}{5}$, ya’ni 40% dan ortiq) darajaga ko‘tardi.
+- **1999 — Alain Connes:** Nokommutativ geometriya vositasida zeta nollari uchun iz formulasini (trace formula) ishlab chiqdi.
+- **2020 — Kyle Pratt, Nicolas Robles, Alexandru Zaharescu va Dirk Zeindler:** Kritik chiziqdagi nollar ulushini **o‘n ikkidan beshdan ortiq** ($\frac{5}{12} \approx 41.7\%$) ekanini isbotladilar.
+- **2020 — Brad Rodgers va Terence Tao:** de Bruijn–Newman doimiysi $\Lambda \ge 0$ ekanini qat’iy isbotladilar.
+- **2024–2026 — Larry Guth va James Maynard:** 2024-yil may oyida preprint sifatida e’lon qilinib, 2026-yilda *Annals of Mathematics* jurnalida chop etilgan ishlarida Dirichlet ko‘phadlari uchun yangi katta qiymat baholarini topib, $\sigma = \frac{3}{4}$ atrofida nollar zichligi bo‘yicha Albert Inghamning 1940-yilgi chegarasini 80 yildan ortiq vaqt ichida ilk bor sezilarli yaxshiladilar.
+
+Tarix davomida Riemann gipotezasini isbotladim degan ko‘plab da’volar ham bo‘lgan — jumladan, ayrim taniqli matematiklar (masalan, 2004-yilda Louis de Branges yoki 2018-yilda Michael Atiyah) tomonidan e’lon qilingan urinishlar. Biroq ularning barchasi mustaqil ekspertlar tekshiruvi chog‘ida jiddiy mantiqiy bo‘shliqlar yoki asoslanmagan qadamlar tufayli qabul qilinmagan.
+
+---
+
+## 12. Millennium Prize Problems va bir million dollarlik mukofot
+
+2000-yil 24-mayda AQShning Kembrij shahrida (Massachusets) joylashgan **Clay matematika instituti** (*Clay Mathematics Institute*, CMI) Parijdagi Collège de France dargohida XXI asr matematikasining eng muhim yettita ochiq muammosini — **Mingyillik mukofoti masalalari**ni (*Millennium Prize Problems*) e’lon qildi. Bu tashabbus bevosita David Hilbertning 1900-yilgi Parij ma’ruzasining yuz yilligiga bag‘ishlangan edi.
+
+Yettilik ro‘yxatiga quyidagi masalalar kiritildi:
+1. **Riemann gipotezasi** (rasmiy ilmiy tavsif muallifi — Enrico Bombieri).
+2. **P va NP masalasi** (hisoblash murakkabligi nazariyasi).
+3. **Hodge gipotezasi** (algebraik geometriya).
+4. **Poincaré gipotezasi** (uch o‘lchamli topologiya — **2002–2003-yillarda Grigoriy Perelman tomonidan isbotlangan** va 2010-yilda CMI tomonidan rasman mukofotga loyiq deb topilgan yagona masala; Perelman mukofot pulini olishdan bosh tortgan).
+5. **Yang–Mills mavjudligi va massa tirqishi** (kvant maydon nazariyasi).
+6. **Navier–Stokes tenglamalarining mavjudligi va silliqligi** (gidrodinamika).
+7. **Birch va Swinnerton-Dyer gipotezasi** (elliptik egri chiziqlar va $L$-funksiyalar).
+
+### Mukofot shartlari
+
+Har bir masalaning to‘g‘ri yechimi uchun **1 million AQSh dollari** miqdorida mukofot belgilangan. Clay matematika institutining 2018-yil 26-sentabrda yangilangan rasmiy qoidalariga (*Rules for the Millennium Prize Problems*) ko‘ra, institut to‘g‘ridan-to‘g‘ri arizalarni qabul qilmaydi; taklif etilgan yechim ko‘rib chiqilishi uchun quyidagi uchta shartning barchasi bajarilishi shart:
+- Yechim nufuzli ilmiy nashrda (*Qualifying Outlet*, ya’ni xalqaro miqyosda e’tirof etilgan taqrizli matematik jurnal yoki unga tenglashtirilgan nashrda) chop etilishi kerak.
+- Nashr etilganidan so‘ng kamida **ikki yil** o‘tishi lozim.
+- Yechim jahon matematik hamjamiyati tomonidan **umumiy e’tirofga** (*general acceptance*) sazovor bo‘lishi kerak.
+
+Shundan keyingina CMI Ilmiy maslahat kengashi maxsus ekspertlar qo‘mitasini tuzib, yechimning to‘g‘riligi va mualliflik ulushini rasman baholaydi. Shuningdek, Riemann gipotezasi uchun qoidalarda muhim jihat bor: gipotezani **isbotlash** ham, uni **rad etish** (ya’ni kritik chiziqdan tashqarida yotuvchi bitta notrivial nolni qat’iy ko‘rsatib berish) ham masalani hal qilgan hisoblanadi.
+
+---
+
+## 13. Zamonaviy matematika va kompyuterlar
+
+XX asr o‘rtalaridan boshlab elektron hisoblash mashinalari Riemann zeta funksiyasining nollarini tekshirishda mislsiz yordam berdi.
+
+Dastlabki hisoblar qo‘lda bajarilgan edi: 1903-yilda Jørgen Pedersen Gram dastlabki $15$ ta nolni, 1914-yilda R. J. Backlund $79$ ta nolni, 1936-yilda esa Edward Charles Titchmarsh kompyuterdan oldingi mexanik hisoblagichlar yordamida $1{,}041$ ta nolni tekshirdi. 1953-yilda Alan Turing Manchester Mark 1 kompyuteri uchun maxsus algoritm (bugun **Turing usuli** deb ataladi) yaratib, $1{,}104$ ta nolni tekshirdi.
+
+Keyingi o‘n yilliklarda hisoblash quvvati va algoritmlar (ayniqsa Odlyzko–Schönhage tez algoritmi) keskin takomillashdi:
+- 1986-yilda J. van de Lune, H. J. J. te Riele va D. T. Winter birinchi $1.5 \times 10^9$ (1.5 milliard) nolni tekshirdilar.
+- 2004-yilda Xavier Gourdon birinchi $10^{13}$ (10 trillion) nolni hisoblab chiqdi.
+- **2021-yilda** Dave Platt (Bristol universiteti) va Tim Trudgian (UNSW Canberra) *Bulletin of the London Mathematical Society* jurnalida e’lon qilingan taqrizli maqolalarida **qat’iy interval arifmetikasi** (suzuvchi nuqtali xatoliklarni matematik jihatdan to‘liq nazorat qiluvchi usul) yordamida $0 < \gamma \le 3 \times 10^{12}$ balandlikkacha bo‘lgan **dastlabki $12{,}363{,}153{,}437{,}138$ (12.36 trilliondan ortiq) notrivial nollarning barchasi** kritik chiziqda yotishini va ularning barchasi oddiy (takrorlanmas) nol ekanini qat’iy tasdiqladilar.
+- Bundan tashqari, Andrew Odlyzko alohida yuqori hududlarda — $10^{20}$- va $10^{22}$-nollar atrofida ham katta bloklarni tekshirib, ularning statistik taqsimoti tasodifiy matritsalar nazariyasi bashoratlariga ajoyib darajada mos kelishini ko‘rsatdi.
+
+Biroq yuqorida ta’kidlanganidek, sonli tekshiruvlar qanchalik yuqori unumli superkompyuterlarda bajarilmasin, **universal matematik isbot** o‘rnini bosa olmaydi. Ular faqat kuchli empirik dalil beradi va ayrim analitik baholar (masalan, aniq nolsiz sohalar) uchun foydali tayanch bo‘lib xizmat qiladi.
+
+---
+
+## 14. Sun’iy intellekt va matematik isbotlar
+
+So‘nggi yillarda matematik tadqiqotlarda ikki mutlaqo boshqacha, lekin bir-birini to‘ldiruvchi texnologiya markaziy o‘ringa chiqdi: **formal isbot yordamchilari** (masalan, **Lean**, Coq/Rocq, Isabelle) va **katta til modellariga asoslangan sun’iy intellekt tizimlari**.
+
+Ularning vazifasini aniq farqlash nihoyatda muhim:
+
+1. **Formal isbot yordamchisi (Lean):** Lean — bu matematik teoremalar va ularning isbotlarini qat’iy tiplar nazariyasi tilida yozish hamda mantiqiy to‘g‘riligini kompyuter yadrosi (kernel) orqali 100 foiz tekshirish imkonini beruvchi dasturiy tizimdir. Uning jamoaviy kutubxonasi — **Mathlib** — zamonaviy matematikaning yuz minglab ta’rif va teoremalarini o‘z ichiga oladi. Agar biror teorema Lean yadrosida (hech qanday qo‘shimcha yashirin aksiomasiz va `sorry` bo‘shliqlarisiz) muvaffaqiyatli kompilyatsiya qilinsa va teoremaning ta’rifi to‘g‘ri yozilgani tasdiqlansa, mantiqiy zanjirda arifmetik yoki deduktiv xato yo‘qligiga juda yuqori darajada ishonch hosil qilinadi. Biroq Lean o‘z-o‘zidan yangi g‘oya o‘ylab topmaydi — u faqat taqdim etilgan formal isbotni tekshiradi.
+2. **Sun’iy intellekt (SI):** Katta til modellari va neyrotarmoq tizimlari qonuniyatlarni izlash, katta hajmdagi adabiyotlarni sintez qilish, taktik qadamlarni taklif etish va Lean kodi yozishda matematiklarga kuchli ko‘makchi bo‘la oladi. Biroq SI tizimlari tabiiy tilda (inson o‘qiydigan maqolalarda) ko‘pincha ishonchli ko‘rinadigan, ammo aslida xato bo‘lgan «gallyutsinatsiya» dalillarini yaratishga moyil. Shu sababli SI yaratgan har qanday tabiiy tildagi «isbot» Lean kabi qat’iy formal tekshiruvsiz yoki yetuk matematiklarning sinchkov tahlilisiz hech qanday ilmiy kuchga ega emas.
+
+Lean va SI kombinatsiyasi — ya’ni SI yordamida isbot strategiyasini qidirish va uni Lean yadrosida qat’iy tekshirish — 2025–2026-yillarda matematikada yangi uslubni vujudga keltirdi. Ammo bu yondashuv yangi epistemologik savolni ham o‘rtaga qo‘ydi: *agar millionlab qator koddan iborat formal isbotni kompyuter yadrosi tasdiqlasa, lekin insonlar uning asosiy g‘oyasini hali to‘liq tushunib va taqrizli maqola shaklida o‘zlashtirib ulgurmagan bo‘lsa, bunday natija qanday akademik maqomga ega bo‘ladi?* Aynan shu savol 2026-yil oxirida Riemann gipotezasi atrofida markaziy ilmiy bahsga aylandi.
+
+---
+
+## 15. Riemann gipotezasi isbotlanganmi? (2026-yil 19-dekabr holatiga ko‘ra)
+
+**2026-yil 19-dekabr holatiga ko‘ra**, Riemann gipotezasi tarixidagi eng keskin va misli ko‘rilmagan voqealar aynan so‘nggi bir oy ichida — **2026-yil noyabr va dekabr oylarida** — sodir bo‘ldi. Ilmiy xolislikni saqlash uchun bu yerda to‘rt bosqichni qat’iy ajratib ko‘rsatish zarur: **(1) e’lon qilingan da’vo**, **(2) formal kompyuter tekshiruvi**, **(3) mustaqil insoniy matematik tahlil va taqrizli nashr**, hamda **(4) Clay matematika institutining rasmiy e’tirofi**.
+
+### 1. Levent Alpögening Lean-formal isboti (2026-yil 20-noyabr)
+
+2026-yil 20-noyabrda matematik **Levent Alpöge** (`alpo.ge/remark.pdf` va 14 qismdan iborat Lean arxivi orqali) Claude sun’iy intellekt modelining ichki versiyasi yordamida ishlab chiqilgan **klassik Riemann gipotezasi** va Dirichlet $L$-funksiyalari uchun **Umumlashtirilgan Riemann gipotezasi (GRH)**ning Lean 4 (v4.33.1) tilidagi formal isbotini e’lon qildi.
+
+- MIT matematigi **Andrew Sutherland**ning mustaqil tekshiruv hisobotiga (`math.mit.edu/~drew/grh/`, 2026-yil 27-noyabrda yakunlangan) ko‘ra, dastlabki e’lon qilingan Lean arxivi **175 187 ta fayl** va **17 374 215 qator**dan (shundan **15 531 759 qator** sof kod; qolgani bo‘sh qatorlar) iborat bo‘lib, `Main.lean` faylida jami **beshta asosiy teorema** isbotlangan: Mathlib’ning rasmiy `RiemannHypothesis` ta’rifi, uning ekvivalent yozuvi hamda barcha modullar va barcha (jumladan, primitiv) Dirichlet xarakterlari uchun $L(\chi, s)$ funksiyalariga oid uchta GRH teoremasi. Sutherland alohida ta’kidlaganidek, ushbu tekshiruv faqat klassik RH va Dirichlet $L$-funksiyalari uchun GRHni qamrab oladi (Dedekind zeta yoki Hecke/Artin $L$-funksiyalarini emas).
+- **2026-yil 21-noyabrda** **Lean FRO** va **Mathlib Initiative** qo‘shma rasmiy bayonot e’lon qilib, to‘rtta asosiy mezon bajarilganini sertifikatladi: (1) isbotlangan tasdiq Mathlib’dagi ekspertlar tomonidan tekshirilgan `RiemannHypothesis` ta’rifining o‘zi ekani, (2) kutubxona xatosiz kompilyatsiya bo‘lishi, (3) `comparator` va `con-leche --compare` vositalari isbotlangan teorema aynan Mathlib ta’rifiga mos kelishini tasdiqlashi, va (4) eksport qilingan formal isbot Lean’ning rasmiy yadrosi hamda `con-leche`, `con-ron` va boshqa mustaqil tekshiruvchilar tomonidan qabul qilingani. Shu asosda ular formal isbotning to‘g‘riligiga «to‘liq ishonch» izhor etdilar.
+- Andrew Sutherlandning MIT hisoboti (`math.mit.edu/~drew/grh/`) ushbu beshta teorema faqat Lean’ning uchta standart aksiomasiga (`propext`, `Classical.choice`, `Quot.sound`) tayanishini, Lean yadrosidan tashqarida birorta ham aksioma e’lon qilinmaganini, tarmoqdan uzilgan izolyatsiyalangan muhitda (sandbox) qayta qurilgan eksport asl eksport bilan baytma-bayt bir xil chiqqanini hamda Lean’ning standart va paranoid yadrolari (`leanchecker`, `leanchecker-paranoid`), `nanoda`, `con-leche`, `con-ron`, `lean4lean` va `lake comparator` barcha tekshiruvlardan muvaffaqiyatli o‘tganini qayd etdi. Bundan tashqari, Robin (1984) va Lagarias (2002) tengsizliklari kabi sof arifmetik oqibatlar ham Lean’da keltirib chiqarildi.
+- **2026-yil 25-noyabrda** `github.com/lsernau/grh-lean` (Luke Sernau) repozitoriysida ushbu isbotning keskin qisqartirilgan ikki varianti e’lon qilindi: «o‘qiladigan» (*readable*, 803 ta fayl, 477 124 qator, shundan **299 902 qator** sof kod) va «ixcham» (*compact*, 794 ta fayl, 112 827 qator, shundan **76 149 qator** sof kod). Sutherlandning alohida hisobotiga (`math.mit.edu/~drew/shortgrh/`, 27-noyabrda yakunlangan) ko‘ra, Lean v4.35.0 muhitida har ikkala variant ham `lake comparator --paranoid` (va barcha mustaqil yadrolar) tekshiruvidan o‘tgan; biroq Sutherland aniq ogohlantiradi: *ushbu tekshiruvlar faqat beshta formal teoremaning Lean yadrosi tomonidan qabul qilinganini ko‘rsatadi va argument inson matematiklar tomonidan to‘liq o‘qib tushunilganini anglatmaydi.*
+- **2026-yil 7-dekabrda** Alpöge va uning hamkasbi Kengaytirilgan Riemann gipotezasi (ERH) hamda boshqa sonlar nazariyasi masalalari bo‘yicha qo‘shimcha natijalar olganliklarini e’lon qildilar; biroq OpenAI’ning `openai/math` arxividagi qaydiga ko‘ra, 7-dekabr kuni ular faqat **formal masala bayonlarini** (to‘liq tasdiqlangan Lean isbotisiz) ulashganlar. Shu sababli Alpögening 7-dekabrdagi qo‘shimcha da’volari 2026-yil 19-dekabr holatiga ko‘ra **mustaqil tekshirilmagan** hisoblanadi.
+
+### 2. Alessandro Maria Masulloning tugallanmagan qo‘lyozmasi (2026-yil 20-noyabr)
+
+Xuddi shu kuni — 2026-yil 20-noyabrda — sun’iy intellekt yordamisiz yozilgan, Alessandro Maria Masulloga tegishli *The Music of the Primes* nomli tugallanmagan qoralama qo‘lyozma muallif ruxsati bilan Ravi Vakil tomonidan e’lon qilindi (`math216.wordpress.com`). Ushbu qoralama hali yakuniy tahrir, formal verifikatsiya yoki taqrizli (peer-reviewed) ilmiy tekshiruvdan o‘tmagan bo‘lib, 2026-yil 19-dekabr holatiga ko‘ra Riemann gipotezasining tasdiqlangan isboti sifatida tan olinmagan.
+
+### 3. OpenAI’ning Kengaytirilgan Riemann gipotezasi bo‘yicha e’loni (2026-yil 12-dekabr)
+
+**2026-yil 12-dekabrda** OpenAI kompaniyasi `github.com/openai/math` repozitoriysida (384-oila) **Kengaytirilgan Riemann gipotezasi (ERH)** bo‘yicha 11-dekabr sanali 145 sahifalik qo‘lyozma (*The extended Riemann hypothesis for Dedekind zeta functions*) hamda uning Lean 4 (v4.34.1) formalizatsiyasini e’lon qildi.
+
+- Rasmiy texnik tavsif (`lean/docs/384.md`) va tekshiruv hisobotlariga ko‘ra, Lean formalizatsiyasi beshta asosiy teoremani o‘z ichiga oladi: (1) Mathlib’ning klassik `RiemannHypothesis` teoremasi, (2) primitiv Dirichlet xarakterlari uchun `generalized_riemann_hypothesis`, (3) ixtiyoriy sonli maydon $K$ ning Dedekind zeta funksiyasi $\zeta_K(s)$ uchun `extended_riemann_hypothesis` (klassik RH uning $K = \mathbb{Q}$ xususiy holidir), shuningdek (4–5) chekli tartibli Hecke va Artin $L$-funksiyalarining meromorf davomi va kritik chiziqdan tashqaridagi regulyarligiga oid ikkita teorema.
+- **Vaterloo universiteti** matematigi **Michael Rubinstein** (`math.uwaterloo.ca/~mrubinst/openai_erh/`, 2026-yil 12-dekabr) 1 083 ta fayl (~200 000 qator) ustida to‘liq kompilyatsiya, aksiomalar auditi va barcha yadro tekshiruvlari (`leanchecker`, `leanchecker-paranoid`, `nanoda`, `con-leche`, `con-ron`, `lean4lean`, `Comparator`) muvaffaqiyatli o‘tganini tasdiqladi.
+- **MIT** matematigi **Andrew Sutherland** (`math.mit.edu/~drew/erh/`, 2026-yil 14-dekabr 01:05 UTC yangilanishi) `openai/math` repozitoriysining `0a7d702ba75d` kommitini tarmoqdan uzilgan muhitda tekshirib, `ExtendedRiemannHypothesis.FormalConjectures` yechimi (importlari bilan 1 081 modul, 199 784 qator Lean kodi) hamda `HeckeArtin` yechimi (1 080 modul, 199 518 qator) barcha 5 teorema uchun faqat `propext`, `Classical.choice`, `Quot.sound` aksiomalariga tayanishini va barcha tekshiruvlardan (jumladan `leanchecker`, modullar bo‘yicha `lean4lean`, `con-leche`, `con-ron`, `nanoda`, `leanchecker-paranoid` va `lake comparator`) muvaffaqiyatli o‘tganini tasdiqladi.
+- Har ikkala mustaqil tekshiruvchi ham muhim chegarani alohida ta’kidlaydi: Sutherland yozganidek, *tekshirilgan narsa — OpenAI’ning Lean challenge fayllaridagi formal bayonlardir; ular 145 sahifalik ilmiy maqolada da’vo qilingan barcha mulohazalarga mos keladimi-yo‘qmi — bu mashina tekshiruvi bilan hal bo‘lmaydigan alohida savoldir.*
+
+### 4. Clay matematika institutining rasmiy pozitsiyasi (2026-yil 4-dekabr) va yakuniy holat
+
+**2026-yil 4-dekabrda** **Clay matematika instituti (CMI)** rasmiy bayonot (*Millennium Prize Problems Update*) e’lon qildi. Unda Alpögening 20-noyabrdagi e’loni «ulkan tarixiy ahamiyatga ega lahza» (*a moment of enormous historic significance*) deb baholangan bo‘lsa-da, institut quyidagi qat’iy tamoyillarni alohida ta’kidladi:
+
+- Formal e’londan «qat’iy insoniy tushunish» (*rigorous human understanding*) bosqichigacha bo‘lgan yo‘l shubhasiz mashaqqatli bo‘ladi.
+- Mingyillik mukofoti qoidalari kompyuterlar va formal verifikatsiya unchalik rivojlanmagan davrda ishlab chiqilgan bo‘lsa-da, ularning asosiy tamoyillari — **ham mantiqiy to‘g‘rilik, ham tushunishdan kelib chiqadigan keng akademik e’tirof** — o‘z kuchida qoladi; baholash jarayonining shoshilmasdan olib borilishi (jumladan, 2018-yilgi rasmiy qoidalarda belgilangan nufuzli nashr va ikki yillik kutish talabi) o‘z qiymatini saqlab qoladi.
+
+**Xulosa (2026-yil 19-dekabr holatiga ko‘ra):**
+
+| Bosqich | 2026-yil 19-dekabr holati |
+| --- | --- |
+| **Formal kompyuter tekshiruvi (Lean)** | Tasdiqlangan: Alpöge (20–21-noyabr; Sernau qisqartmasi 25–26-noyabr) hamda OpenAI (12–14-dekabr) Lean formal isbotlari klassik `RiemannHypothesis` (Mathlib) va kengaytmalari uchun mustaqil yadro va komparator tekshiruvlaridan o‘tgan. Alpögening 7-dekabrdagi qo‘shimcha e’loni esa to‘liq tekshirilgan isbot bilan ta’minlanmagan. |
+| **To‘liq inson o‘qiydigan taqrizli nashr** | Hali yakunlanmagan: xalqaro taqrizli (peer-reviewed) matematik jurnallarda to‘liq nashr etilgan va keng matematik hamjamiyat tomonidan o‘zlashtirilgan insoniy bayon hali mavjud emas. |
+| **Clay matematika instituti rasmiy maqomi** | **Faol (Active)** — Mingyillik mukofoti hali topshirilmagan va rasmiy baholash jarayoni boshlang‘ich bosqichda. |
+
+Demak, 2026-yil 19-dekabr holatiga ko‘ra, klassik Riemann gipotezasi (hamda GRH/ERH) bo‘yicha **mustaqil formal yadro tekshiruvidan o‘tgan Lean isbotlari mavjud**, biroq masala **hali an’anaviy taqrizli nashr, to‘liq insoniy matematik tushunish va Clay matematika institutining rasmiy mukofot e’tirofi bosqichidan o‘tmagan**.
+
+---
+
+## 16. Riemann gipotezasining ilmiy ahamiyati
+
+Riemann gipotezasi (shuningdek, uning Umumlashtirilgan va Kengaytirilgan shakllari — GRH va ERH) to‘g‘riligining qat’iy tasdiqlanishi matematikaning ko‘plab bo‘limlarida «shartli teoremalar» deb ataluvchi yuzlab natijalarni **shartsiz teoremalar**ga aylantiradi. Shu bilan birga, bu yerda qat’iy ilmiy oqibatlar bilan ommaviy axborot vositalarida uchrab turadigan mubolag‘ali taxminlarni aniq ajratib olish zarur.
+
+### Qat’iy isbotlangan matematik va algoritmik oqibatlar
+
+1. **Tub sonlar taqsimoti va oraliqlari:** Riemann gipotezasi $\pi(x)$ ning $\operatorname{Li}(x)$ dan og‘ishi uchun optimal $O(\sqrt{x}\ln x)$ chegarasini beradi (von Koch, 1901; Schoenfeld, 1976). Shuningdek, ketma-ket tub sonlar orasidagi farq ($p_{n+1} - p_n$) bo‘yicha Harald Cramér ko‘rsatganidek, $O(\sqrt{p_n}\ln p_n)$ bahosi o‘rinli bo‘ladi.
+2. **Hisoblash sonlar nazariyasi va algoritmlar:** Mashhur **Millerning tublik testi** (1976) Umumlashtirilgan Riemann gipotezasi (GRH) to‘g‘ri bo‘lgan taqdirda deterministik polinomial vaqtda ($O((\ln n)^4)$) ishlaydi. (Eslatma: 2002-yilda Agrawal, Kayal va Saxena yaratgan AKS algoritmi tublikni tekshirish polinomial vaqtda ekanini GRHsiz ham isbotlagan, ammo Miller testi amaliyotda ancha tezroq nazariy bahoga ega.) Shuningdek, sonlarni ko‘paytuvchilarga ajratish, sinf guruhlarini hisoblash va eng kichik kvadratik noremizni topish bo‘yicha ko‘plab algoritmlarning murakkablik baholari GRHga tayanadi.
+3. **Analitik va algebraik sonlar nazariyasi:** $L$-funksiyalar, modulyar shakllar, Langlands dasturi va arifmetik geometriyadagi ko‘plab chuqur bog‘lanishlar aynan zeta funksiyasi va uning umumlashmalarining nollariga tayanadi.
+
+### Kriptografiya haqidagi keng tarqalgan yanglish tasavvur
+
+Ommabop maqolalarda ko‘pincha «Riemann gipotezasi isbotlansa, RSA shifrlash tizimi va butun internet xavfsizligi bir kunda buziladi» degan vahimali da’vo uchraydi. **Bu da’vo ilmiy jihatdan noto‘g‘ridir.**
+
+- RSA kriptotizimining xavfsizligi juda katta sonlarni tub ko‘paytuvchilarga ajratishning (faktorizatsiya) hisoblash jihatidan qiyinligiga tayanadi.
+- Riemann gipotezasining o‘zi — ya’ni barcha notrivial nollarning $\operatorname{Re}(s) = \frac{1}{2}$ chizig‘ida yotishi — katta sonlarni tez faktorizatsiya qiluvchi yangi algoritmni **bermaydi**. Aksincha, zamonaviy kriptografiyada ishlatiladigan ko‘plab algoritmik tahlillar allaqachon RH va GRH to‘g‘ri deb faraz qilingan holda qurilgan!
+- Kriptografiyaga ta’sir faqat isbot jarayonida kashf etilgan butunlay yangi nazariy usullar kelajakda bilvosita yangi algoritmlarga olib kelgan taqdirdagina muhokama qilinishi mumkin — ammo 2026-yil dekabr holatiga ko‘ra, RSA yoki elliptik egri chiziqli kriptografiyani buzadigan birorta ham oqibat qayd etilmagan.
+
+---
+
+## 17. Kelajakdagi tadqiqotlar
+
+2026-yil oxiridagi voqealar Riemann gipotezasi atrofidagi tadqiqotlarni yakunlamadi, aksincha, ularni mutlaqo yangi va serqirra bosqichga olib chiqdi. Yaqin yillarda matematiklar oldida quyidagi asosiy vazifalar turibdi:
+
+1. **Insoniy tushunish va soddalashtirish:** Alpöge (va Sernau) hamda OpenAI tomonidan e’lon qilingan yuz minglab qatorlik Lean isbotlarining asosiy matematik mexanizmlarini (masalan, Stepanov usulining butun sonlarga ko‘chirilishi, iteratsiyali theta-ko‘tarishlar yoki arifmetik tenzor geometriyasi) aniq, ixcham va universitet darsliklariga kirgulik darajada ravshan nazariy bayonga keltirish.
+2. **Umumiy $L$-funksiyalar (Grand Riemann Hypothesis):** Klassik Riemann zeta funksiyasi, Dirichlet $L$-funksiyalari va Dedekind zeta funksiyalaridan tashqari, barcha avtomorfik $L$-funksiyalar uchun **Katta Riemann gipotezasi** (Grand Riemann Hypothesis) hamda **Birch va Swinnerton-Dyer gipotezasi** kabi qo‘shni masalalarda yangi usullarni sinab ko‘rish.
+3. **Nollarning nozik statistikasi va soddaligi:** Barcha notrivial nollarning oddiy (ya’ni karraligi $1$ ga teng) ekanligi, ular orasidagi masofalarning GUE (tasodifiy matritsalar) qonuniyatiga to‘liq bo‘ysunishi (Montgomery juft korrelyatsiya gipotezasi) va nollarning chiziqli bog‘liqsizligi kabi ochiq masalalar hamon dolzarb.
+4. **Matematik isbot madaniyatining evolyutsiyasi:** Formal verifikatsiya (Lean/Mathlib) va sun’iy intellekt vositalari bilan an’anaviy taqrizli nashr tizimi qanday uyg‘unlashishi, mualliflik va ilmiy mukofot mezonlari qanday yangilanishi kelgusi o‘n yillikning eng muhim institutsional masalalaridan biri bo‘lib qoladi.
+
+---
+
+## Xulosa
+
+Bernhard Riemannning 1859-yildagi qisqa maqolasi matematika tarixida kamdan-kam uchraydigan hodisa sifatida o‘zidan keyingi bir yarim asrdan ortiq ilmiy izlanishlarning kun tartibini belgilab berdi. Tub sonlarning ko‘rinishidan tartibsiz qatori ortida kompleks tekislikdagi $\operatorname{Re}(s) = \frac{1}{2}$ kritik chizig‘i bilan boshqariladigan chuqur uyg‘unlik yotishi haqidagi g‘oya Evklid, Euler, Gauss, Dirichlet, Hadamard, Hilbert, Hardy, Selberg, Weil, Deligne va zamonaviy sonlar nazariyasi ustalarining mehnatini yagona ulkan zanjirga bog‘ladi.
+
+2026-yil 19-dekabr holatiga ko‘ra, insoniyat ushbu zanjirning tarixiy burilish nuqtasida turibdi: Lean formal isbot yordamchisi va sun’iy intellekt ko‘magida yaratilgan formal isbotlar mustaqil kompyuter tekshiruvlaridan muvaffaqiyatli o‘tgan bo‘lsa-da, matematikaning eng oliy maqsadi shunchaki «to‘g‘ri» degan belgini olish emas, balki **inson tafakkurining chuqur va tiniq tushunishiga** erishishdir. Clay matematika instituti ta’kidlaganidek, aynan shu tushunish yo‘lidagi izlanish Riemann gipotezasining haqiqiy ilmiy merosini namoyon etadi.
+
+---
+
+## Glossariy
+
+- **Tub son (Prime number):** $1$ dan katta bo‘lib, faqat $1$ ga va o‘ziga qoldiqsiz bo‘linadigan natural son (masalan, $2, 3, 5, 7, 11$).
+- **Kompleks son (Complex number):** $s = \sigma + it$ ko‘rinishidagi son; bu yerda $\sigma, t \in \mathbb{R}$ haqiqiy sonlar, $i$ esa $i^2 = -1$ shartni qanoatlantiruvchi mavhum birlikdir.
+- **Zeta funksiyasi (Zeta function):** $\operatorname{Re}(s) > 1$ sohasida $\zeta(s) = \sum_{n=1}^{\infty} n^{-s}$ qatori bilan berilib, $s = 1$ qutbidan tashqari butun kompleks tekislikka analitik davom ettiriladigan meromorf funksiya.
+- **Analitik davom ettirish (Analytic continuation):** Kompleks tekislikning cheklangan sohasida aniqlangan analitik funksiyani uning analitik xossalarini saqlagan holda kattaroq sohaga yagona tarzda kengaytirish usuli.
+- **Funksiyaning noli (Zero of a function):** $f(s) = 0$ tenglamasini qanoatlantiruvchi $s$ qiymati (ildiz).
+- **Kritik tasma (Critical strip):** Kompleks tekislikda $0 < \operatorname{Re}(s) < 1$ shartni qanoatlantiruvchi vertikal soha; zeta funksiyasining barcha notrivial nollari shu tasma ichida joylashgan.
+- **Kritik chiziq (Critical line):** Kompleks tekislikda $\operatorname{Re}(s) = \frac{1}{2}$ tenglama bilan beriluvchi vertikal to‘g‘ri chiziq.
+- **Tub sonlarni sanovchi funksiya (Prime-counting function):** $\pi(x)$ bilan belgilanuvchi va $x$ dan oshmaydigan tub sonlar miqdorini ko‘rsatuvchi funksiya.
+- **Mingyillik mukofoti masalasi (Millennium Prize Problem):** 2000-yilda Clay matematika instituti tomonidan e’lon qilingan va har biri 1 million AQSh dollari mukofotiga ega bo‘lgan yetti fundamental matematik muammodan biri.
+- **Formal verifikatsiya (Formal verification):** Matematik isbotni qat’iy mantiqiy tilga (masalan, Lean) o‘girib, har bir deduktiv qadamning to‘g‘riligini kompyuter tekshiruv yadrosi orqali avtomatik tasdiqlash jarayoni.
+
+---
+
+## Manbalar
+
+1. Riemann, Bernhard (1859). *Ueber die Anzahl der Primzahlen unter einer gegebenen Grösse*. Monatsberichte der Königlich Preußischen Akademie der Wissenschaften zu Berlin, November 1859, pp. 671–680. Clay Mathematics Institute qo‘lyozma arxivi va tarjimasi: [Riemann's 1859 Manuscript — Clay Mathematics Institute](https://www.claymath.org/collections/riemanns-1859-manuscript/).
+2. Bombieri, Enrico (2000). *Problems of the Millennium: The Riemann Hypothesis* (Official Problem Description). Clay Mathematics Institute: [riemann.pdf](https://www.claymath.org/wp-content/uploads/2022/05/riemann.pdf).
+3. Clay Mathematics Institute. *Riemann Hypothesis* (Millennium Prize Problems rasmiy sahifasi): [claymath.org/millennium/riemann-hypothesis](https://www.claymath.org/millennium/riemann-hypothesis/).
+4. Clay Mathematics Institute. *Rules for the Millennium Prize Problems*: [claymath.org/millennium-problems/rules](https://www.claymath.org/millennium-problems/rules/).
+5. Clay Mathematics Institute (2026-yil 4-dekabr). *Millennium Prize Problems Update*: [claymath.org/news/millennium-prize-problems-update](https://www.claymath.org/news/millennium-prize-problems-update/).
+6. O'Connor, John J.; Robertson, Edmund F. *Georg Friedrich Bernhard Riemann*. MacTutor History of Mathematics Archive, University of St Andrews: [mathshistory.st-andrews.ac.uk/Biographies/Riemann](https://mathshistory.st-andrews.ac.uk/Biographies/Riemann/).
+7. Encyclopaedia Britannica. *Riemann hypothesis*: [britannica.com/science/Riemann-hypothesis](https://www.britannica.com/science/Riemann-hypothesis).
+8. Hilbert, David (1902). *Mathematical Problems* (1900-yil Parij kongressi ma’ruzasining Mary Winston Newson tarjimasi). Bulletin of the American Mathematical Society, 8(10), 437–479: [Project Euclid (BAMS 1902)](https://projecteuclid.org/journals/bulletin-of-the-american-mathematical-society/volume-8/issue-10/Mathematical-problems/bams/1183417035.pdf).
+9. Hardy, Godfrey Harold (1914). *Sur les zéros de la fonction $\zeta(s)$ de Riemann*. Comptes Rendus de l'Académie des Sciences, 158, 1012–1014.
+10. Schoenfeld, Lowell (1976). *Sharper bounds for the Chebyshev functions $\theta(x)$ and $\psi(x)$. II*. Mathematics of Computation, 30(134), 337–360.
+11. Conrey, J. Brian (1989). *More than two fifths of the zeros of the Riemann zeta function are on the critical line*. Journal für die reine und angewandte Mathematik, 399, 1–26.
+12. Pratt, Kyle; Robles, Nicolas; Zaharescu, Alexandru; Zeindler, Dirk (2020). *More than five-twelfths of the zeros of $\zeta$ are on the critical line*. Research in the Mathematical Sciences, 7, Article 2. Preprint: [arXiv:1802.10521](https://arxiv.org/abs/1802.10521).
+13. Rodgers, Brad; Tao, Terence (2020). *The de Bruijn–Newman constant is non-negative*. Forum of Mathematics, Pi, 8, e6.
+14. Platt, Dave; Trudgian, Tim (2021). *The Riemann hypothesis is true up to $3 \cdot 10^{12}$*. Bulletin of the London Mathematical Society, 53(3), 792–797. Preprint: [arXiv:2004.09765](https://arxiv.org/abs/2004.09765).
+15. Guth, Larry; Maynard, James (2026). *New large value estimates for Dirichlet polynomials*. Annals of Mathematics, 203(2), 623–675. [annals.math.princeton.edu/2026/203-2/p06](https://annals.math.princeton.edu/2026/203-2/p06) (2024-yilgi preprint: [arXiv:2405.20552](https://arxiv.org/abs/2405.20552)).
+16. Alpöge, Levent (2026-yil 20-noyabr). *Remark* (Riemann gipotezasi va Dirichlet $L$-funksiyalari uchun GRH formal isboti e’loni): [alpo.ge/remark.pdf](https://alpo.ge/remark.pdf).
+17. Lean FRO va Mathlib Initiative (2026-yil 21-noyabr). *Lean verification of the Riemann Hypothesis* (Qo‘shma rasmiy bayonot): [leanprover-community.github.io/blog/posts/riemann-hypothesis](https://leanprover-community.github.io/blog/posts/riemann-hypothesis/).
+18. Sutherland, Andrew (2026-yil 27-noyabr). *Verification files for the Lean proof of the Riemann Hypothesis*. Massachusetts Institute of Technology (MIT): [math.mit.edu/~drew/grh](https://math.mit.edu/~drew/grh/).
+19. Sutherland, Andrew (2026-yil 27-noyabr). *Verification files for the shorter Lean proof of RH and of GRH for Dirichlet L-functions* (`github.com/lsernau/grh-lean`). Massachusetts Institute of Technology (MIT): [math.mit.edu/~drew/shortgrh](https://math.mit.edu/~drew/shortgrh/).
+20. OpenAI (2026-yil 12-dekabr). *The extended Riemann hypothesis for Dedekind zeta functions* (Family 384 — qo‘lyozma va Lean formalizatsiyasi): [github.com/openai/math — history.md](https://github.com/openai/math/blob/main/history.md) va [lean/docs/384.md](https://github.com/openai/math/blob/main/lean/docs/384.md).
+21. Rubinstein, Michael O. (2026-yil 12-dekabr). *OpenAI's proof of the Extended Riemann Hypothesis* (mustaqil Lean verifikatsiya hisoboti). University of Waterloo: [math.uwaterloo.ca/~mrubinst/openai_erh](https://www.math.uwaterloo.ca/~mrubinst/openai_erh/).
+22. Sutherland, Andrew (2026-yil 14-dekabr). *The extended Riemann hypothesis: verification status*. Massachusetts Institute of Technology (MIT): [math.mit.edu/~drew/erh](https://math.mit.edu/~drew/erh/).

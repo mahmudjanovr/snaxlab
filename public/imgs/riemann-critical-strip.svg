@@ -1,0 +1,181 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 820 520" role="img" aria-labelledby="title desc">
+  <title id="title">Riemann zeta funksiyasi uchun kompleks tekislik: kritik tasma va kritik chiziq</title>
+  <desc id="desc">Kompleks tekislikda Re(s) va Im(s) o'qlari, 0 dan 1 gacha bo'lgan kritik tasma, Re(s) = 1/2 kritik chizig'i, s = 1 dagi qutb, manfiy juft sonlardagi trivial nollar va dastlabki notrivial nollar tasvirlangan diagramma.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#334155" />
+    </marker>
+  </defs>
+
+  <!-- Background card -->
+  <rect x="0" y="0" width="820" height="520" rx="12" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5" />
+
+  <!-- Title -->
+  <text x="410" y="34" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="17" font-weight="700" fill="#0f172a">
+    Kompleks tekislik: kritik tasma (0 &lt; Re(s) &lt; 1) va kritik chiziq (Re(s) = 1/2)
+  </text>
+
+  <!-- Coordinate mapping:
+       Origin (0, 0) at x = 440, y = 270
+       Scale: x: 64 px per unit (so -6 -> 56, -4 -> 184, -2 -> 312, 0 -> 440, 0.5 -> 472, 1 -> 504, 2 -> 568, 3 -> 632)
+       Wait: let's make critical strip wider for visual clarity using uniform x scale:
+       Let x_origin = 430, scale_x = 58 px/unit -> -6 is 82, -4 is 198, -2 is 314, 0 is 430, 0.5 is 459, 1 is 488, 2 is 546, 3 is 604.
+       Actually, even better: show Re(s) from -4.5 to +2.8 with scale_x = 90 px/unit!
+       Let's check: x_origin = 470, scale_x = 90 px/unit:
+       -4 -> 110
+       -3 -> 200
+       -2 -> 290
+       -1 -> 380
+        0 -> 470
+      0.5 -> 515
+        1 -> 560
+        2 -> 650
+       2.5 -> 695
+       y_origin = 270, scale_y = 6.2 px per unit of Im(s) (range -30 to +30 -> y from 84 to 456):
+       +14.135 -> 270 - 87.6 = 182.4
+       +21.022 -> 270 - 130.3 = 139.7
+       +25.011 -> 270 - 155.1 = 114.9
+       -14.135 -> 270 + 87.6 = 357.6
+       -21.022 -> 270 + 130.3 = 400.3
+       -25.011 -> 270 + 155.1 = 425.1
+  -->
+
+  <!-- Convergence region Re(s) > 1 -->
+  <rect x="560" y="64" width="210" height="412" fill="#dcfce7" opacity="0.55" />
+  <text x="665" y="92" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="12.5" font-weight="600" fill="#166534">
+    Yaqinlashish sohasi
+  </text>
+  <text x="665" y="109" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="11.5" fill="#166534">
+    Re(s) &gt; 1 (qator yaqinlashadi)
+  </text>
+
+  <!-- Critical strip 0 < Re(s) < 1 -->
+  <rect x="470" y="64" width="90" height="412" fill="#dbeafe" opacity="0.7" />
+  <line x1="560" y1="64" x2="560" y2="476" stroke="#2563eb" stroke-width="1.2" stroke-dasharray="5,4" />
+
+  <!-- Critical line Re(s) = 1/2 -->
+  <line x1="515" y1="64" x2="515" y2="476" stroke="#dc2626" stroke-width="2.2" />
+
+  <!-- Light grid lines for Im(s) = +-10, +-20, +-30 -->
+  <g stroke="#e2e8f0" stroke-width="1">
+    <line x1="65" y1="208" x2="770" y2="208" />
+    <line x1="65" y1="146" x2="770" y2="146" />
+    <line x1="65" y1="84" x2="770" y2="84" />
+    <line x1="65" y1="332" x2="770" y2="332" />
+    <line x1="65" y1="394" x2="770" y2="394" />
+    <line x1="65" y1="456" x2="770" y2="456" />
+  </g>
+
+  <!-- Axes -->
+  <!-- Real axis Re(s) -->
+  <line x1="55" y1="270" x2="775" y2="270" stroke="#334155" stroke-width="1.8" marker-end="url(#arrow)" />
+  <!-- Imaginary axis Im(s) -->
+  <line x1="470" y1="478" x2="470" y2="62" stroke="#334155" stroke-width="1.8" marker-end="url(#arrow)" />
+
+  <!-- Axis Labels -->
+  <text x="762" y="258" text-anchor="end" font-family="system-ui, -apple-system, sans-serif" font-size="13" font-weight="700" fill="#0f172a">Re(s)</text>
+  <text x="458" y="74" text-anchor="end" font-family="system-ui, -apple-system, sans-serif" font-size="13" font-weight="700" fill="#0f172a">Im(s)</text>
+
+  <!-- Real axis ticks & labels -->
+  <g font-family="system-ui, -apple-system, sans-serif" font-size="12" fill="#334155" text-anchor="middle">
+    <line x1="110" y1="265" x2="110" y2="275" stroke="#334155" stroke-width="1.5" />
+    <text x="110" y="293">-4</text>
+
+    <line x1="200" y1="265" x2="200" y2="275" stroke="#334155" stroke-width="1.5" />
+    <text x="200" y="293">-3</text>
+
+    <line x1="290" y1="265" x2="290" y2="275" stroke="#334155" stroke-width="1.5" />
+    <text x="290" y="293">-2</text>
+
+    <line x1="380" y1="265" x2="380" y2="275" stroke="#334155" stroke-width="1.5" />
+    <text x="380" y="293">-1</text>
+
+    <text x="459" y="288">0</text>
+
+    <text x="515" y="293" fill="#b91c1c" font-weight="700">1/2</text>
+
+    <line x1="560" y1="265" x2="560" y2="275" stroke="#334155" stroke-width="1.5" />
+    <text x="560" y="293">1</text>
+
+    <line x1="650" y1="265" x2="650" y2="275" stroke="#334155" stroke-width="1.5" />
+    <text x="650" y="293">2</text>
+  </g>
+
+  <!-- Imaginary axis ticks & labels -->
+  <g font-family="system-ui, -apple-system, sans-serif" font-size="11.5" fill="#475569" text-anchor="end">
+    <line x1="465" y1="208" x2="475" y2="208" stroke="#334155" stroke-width="1.2" />
+    <text x="460" y="212">+10i</text>
+
+    <line x1="465" y1="146" x2="475" y2="146" stroke="#334155" stroke-width="1.2" />
+    <text x="460" y="150">+20i</text>
+
+    <line x1="465" y1="84" x2="475" y2="84" stroke="#334155" stroke-width="1.2" />
+    <text x="460" y="88">+30i</text>
+
+    <line x1="465" y1="332" x2="475" y2="332" stroke="#334155" stroke-width="1.2" />
+    <text x="460" y="336">-10i</text>
+
+    <line x1="465" y1="394" x2="475" y2="394" stroke="#334155" stroke-width="1.2" />
+    <text x="460" y="398">-20i</text>
+
+    <line x1="465" y1="456" x2="475" y2="456" stroke="#334155" stroke-width="1.2" />
+    <text x="460" y="460">-30i</text>
+  </g>
+
+  <!-- Trivial zeros at -2 and -4 -->
+  <circle cx="290" cy="270" r="6" fill="#0284c7" stroke="#ffffff" stroke-width="1.8" />
+  <circle cx="110" cy="270" r="6" fill="#0284c7" stroke="#ffffff" stroke-width="1.8" />
+  <text x="200" y="246" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="12" font-weight="600" fill="#0369a1">
+    Trivial nollar: s = -2, -4, -6, ...
+  </text>
+
+  <!-- Simple pole at s = 1 -->
+  <circle cx="560" cy="270" r="6.5" fill="#ffffff" stroke="#d97706" stroke-width="2.5" />
+  <line x1="556" y1="266" x2="564" y2="274" stroke="#d97706" stroke-width="2" />
+  <line x1="564" y1="266" x2="556" y2="274" stroke="#d97706" stroke-width="2" />
+  <text x="612" y="253" text-anchor="start" font-family="system-ui, -apple-system, sans-serif" font-size="12" font-weight="600" fill="#b45309">
+    Oddiy qutb (s = 1)
+  </text>
+  <line x1="567" y1="265" x2="608" y2="251" stroke="#b45309" stroke-width="1" />
+
+  <!-- First 3 pairs of nontrivial zeros on Re(s) = 1/2 -->
+  <g fill="#dc2626" stroke="#ffffff" stroke-width="1.5">
+    <circle cx="515" cy="182.4" r="5" />
+    <circle cx="515" cy="139.7" r="5" />
+    <circle cx="515" cy="114.9" r="5" />
+    <circle cx="515" cy="357.6" r="5" />
+    <circle cx="515" cy="400.3" r="5" />
+    <circle cx="515" cy="425.1" r="5" />
+  </g>
+
+  <!-- Labels for first nontrivial zeros -->
+  <g font-family="system-ui, -apple-system, sans-serif" font-size="11" fill="#991b1b" font-weight="600">
+    <text x="526" y="186">1/2 + 14.135i</text>
+    <text x="526" y="143">1/2 + 21.022i</text>
+    <text x="526" y="118">1/2 + 25.011i</text>
+    <text x="526" y="361">1/2 - 14.135i</text>
+    <text x="526" y="404">1/2 - 21.022i</text>
+    <text x="526" y="429">1/2 - 25.011i</text>
+  </g>
+
+  <!-- Legend box -->
+  <rect x="64" y="352" width="322" height="114" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.2" />
+  <text x="80" y="374" font-family="system-ui, -apple-system, sans-serif" font-size="12.5" font-weight="700" fill="#0f172a">Shartli belgilar</text>
+
+  <rect x="80" y="386" width="16" height="12" fill="#dbeafe" stroke="#2563eb" stroke-width="1" />
+  <text x="104" y="396" font-family="system-ui, -apple-system, sans-serif" font-size="11.5" fill="#334155">Kritik tasma: 0 &lt; Re(s) &lt; 1</text>
+
+  <line x1="80" y1="414" x2="96" y2="414" stroke="#dc2626" stroke-width="2.5" />
+  <text x="104" y="418" font-family="system-ui, -apple-system, sans-serif" font-size="11.5" fill="#334155">Kritik chiziq: Re(s) = 1/2</text>
+
+  <circle cx="88" cy="434" r="4.5" fill="#dc2626" />
+  <text x="104" y="438" font-family="system-ui, -apple-system, sans-serif" font-size="11.5" fill="#334155">Notrivial nollar (qo‘shma juftliklarda)</text>
+
+  <circle cx="88" cy="454" r="4.5" fill="#0284c7" />
+  <text x="104" y="458" font-family="system-ui, -apple-system, sans-serif" font-size="11.5" fill="#334155">Trivial nollar (s = -2n, n ∈ ℕ)</text>
+
+  <!-- Caption footer -->
+  <text x="410" y="504" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="11" fill="#64748b">
+    Diagramma: ζ(s) funksiyasining dastlabki notrivial nollari (γ₁ ≈ 14.1347, γ₂ ≈ 21.0220, γ₃ ≈ 25.0109) kritik chiziq bo‘ylab simmetrik joylashgan.
+  </text>
+</svg>
